@@ -148,7 +148,12 @@ test('install expands ~ to the home folder and prints the full path',async()=>{
   const from=join(await temporary(),'pack'),home=await temporary();
   await mkdir(join(from,'packages'),{recursive:true});
   for(const f of ['SKILL.md','package.json','cli.mjs']) await writeFile(join(from,f),'x');
-  for(const [to,folder] of [['~',home],['~/.claude/skills',join(home,'.claude','skills')],['~\\other',join(home,'other')]]) {
+  for(const [to,folder] of [
+    ['~',home],
+    ['~/.claude/skills',join(home,'.claude','skills')],
+    ['~\\other',join(home,'other')],
+    ['~\\nested\\skills',join(home,'nested','skills')]
+  ]) {
     const {target}=await install(to,{from,home});
     assert.equal(target,join(folder,'lslabs-mcp-product-manager'));
     assert.ok(existsSync(join(target,'SKILL.md')));

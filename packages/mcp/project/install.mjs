@@ -10,8 +10,8 @@ const CONTENT=['SKILL.md','README.md','README.zh-TW.md','README.zh-CN.md','READM
 const ESSENTIAL=['SKILL.md','package.json','cli.mjs','packages'];
 const GENERATED=['runs','delivery','node_modules'];
 
-// Windows shells pass ~ through untouched, which would otherwise create a folder with that name.
-const expandHome=(path,home)=>/^~(?=$|[\\/])/.test(path)?join(home,path.slice(1)):path;
+// Accept either separator in a home-relative path, including Windows examples pasted on Linux.
+const expandHome=(path,home)=>/^~(?=$|[\\/])/.test(path)?join(home,path.slice(1).replaceAll('\\','/')):path;
 
 export async function install(to,{from=PACK,home=homedir()}={}) {
   if(!to) throw new Error('請用 --to 指定 skills 目錄，例如 --to ~/.claude/skills。這個指令不會自己猜位置。');
