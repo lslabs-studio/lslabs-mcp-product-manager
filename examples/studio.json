@@ -1,0 +1,71 @@
+{
+  "source": "North studio · example public timetable",
+  "asOf": "2026-12-01",
+  "example": true,
+  "tool": "find_classes",
+  "before": "Look up classes.",
+  "description": "Find classes by level or day. Beginner yoga and weekend sessions. Published timetable only, seats unknown.",
+  "fields": [
+    "id",
+    "day",
+    "class",
+    "level"
+  ],
+  "filters": [
+    "day",
+    "level"
+  ],
+  "rows": [
+    {
+      "id": "a",
+      "day": "Sat",
+      "class": "Yoga",
+      "level": "Beginner",
+      "note": "staff-only"
+    },
+    {
+      "id": "b",
+      "day": "Sun",
+      "class": "Pilates",
+      "level": "Advanced"
+    }
+  ],
+  "tests": [
+    {
+      "args": {
+        "level": "beginner"
+      },
+      "ids": [
+        "a"
+      ]
+    },
+    {
+      "args": {
+        "day": "Sun"
+      },
+      "ids": [
+        "b"
+      ]
+    },
+    {
+      "args": {
+        "day": "Fri"
+      },
+      "ids": []
+    }
+  ],
+  "questions": [
+    {
+      "group": "direct",
+      "query": "Use find_classes"
+    },
+    {
+      "group": "indirect",
+      "query": "Any beginner yoga?"
+    },
+    {
+      "group": "negative",
+      "query": "Cancel a membership"
+    }
+  ]
+}

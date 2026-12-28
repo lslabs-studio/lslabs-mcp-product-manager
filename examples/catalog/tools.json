@@ -1,0 +1,35 @@
+{
+  "name": "茶店目錄（合成）",
+  "tools": [
+    {
+      "name": "get_inventory",
+      "description": "Inventory by product code",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku"
+        ]
+      }
+    },
+    {
+      "name": "get_price",
+      "description": "Price by product code",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+[
+  {
+    "id": "dev-partial",
+    "split": "dev",
+    "args": {
+      "area": "信義區",
+      "date": "2027-01-07",
+      "time": "19:00",
+      "party_size": 3
+    },
+    "expect": {
+      "rows": [
+        [
+          "X2",
+          {
+            "available": true
+          }
+        ]
+      ],
+      "unknown": [
+        "X1"
+      ]
+    }
+  },
+  {
+    "id": "dev-normal",
+    "split": "dev",
+    "args": {
+      "area": "松山區",
+      "date": "2027-01-07",
+      "time": "19:00",
+      "party_size": 2
+    },
+    "expect": {
+      "rows": [
+        [
+          "S1",
+          {
+            "available": true
+          }
+        ]
+      ],
+      "unknown": []
+    }
+  },
+  {
+    "id": "one-match",
+    "split": "test",
+    "args": {
+      "area": "信義區",
+      "date": "2027-01-08",
+      "time": "19:00",
+      "party_size": 4
+    },
+    "expect": {
+      "rows": [
+        [
+          "X1",
+          {
+            "available": true
+          }
+        ],
+        [
+          "X2",
+          {
+            "available": false
+          }
+        ]
+      ],
+      "unknown": []
+    }
+  },
+  {
+    "id": "no-table",
+    "split": "test",
+    "args": {
+      "area": "信義區",
+      "date": "2027-01-08",
+      "time": "19:00",
+      "party_size": 6
+    },
+    "expect": {
+      "rows": [
+        [
+          "X1",
+          {
+            "available": false
+          }
+        ],
+        [
+          "X2",
+          {
+            "available": false
+          }
+        ]
+      ],
+      "unknown": []
+    }
+  },
+  {
+    "id": "partial-unknown",
+    "split": "test",
+    "args": {
+      "area": "信義區",
+      "date": "2027-01-09",
+      "time": "19:00",
+      "party_size": 4
+    },
+    "expect": {
+      "rows": [
+        [
+          "X1",
+          {
+            "available": false
+          }
+        ]
+      ],
+      "unknown": [
+        "X2"
+      ]
+    }
+  },
+  {
+    "id": "both-unknown",
+    "split": "test",
+    "args": {
+      "area": "信義區",
+      "date": "2027-01-10",
+      "time": "19:00",
+      "party_size": 2
+    },
+    "expect": {
+      "rows": [],
+      "unknown": [
+        "X1",
+        "X2"
+      ]
+    }
+  },
+  {
+    "id": "empty-list",
+    "split": "test",
+    "args": {
+      "area": "北投區",
+      "date": "2027-01-08",
+      "time": "19:00",
+      "party_size": 4
+    },
+    "expect": {
+      "rows": [],
+      "unknown": []
+    }
+  },
+  {
+    "id": "same-name",
+    "split": "test",
+    "args": {
+      "area": "中山區",
+      "date": "2027-01-08",
+      "time": "19:00",
+      "party_size": 5
+    },
+    "expect": {
+      "rows": [
+        [
+          "Z1",
+          {
+            "available": false
+          }
+        ],
+        [
+          "Z2",
+          {
+            "available": true
+          }
+        ]
+      ],
+      "unknown": []
+    }
+  },
+  {
+    "id": "both-open",
+    "split": "test",
+    "args": {
+      "area": "中山區",
+      "date": "2027-01-09",
+      "time": "19:00",
+      "party_size": 2
+    },
+    "expect": {
+      "rows": [
+        [
+          "Z1",
+          {
+            "available": true
+          }
+        ],
+        [
+          "Z2",
+          {
+            "available": true
+          }
+        ]
+      ],
+      "unknown": []
+    }
+  },
+  {
+    "id": "max-group",
+    "split": "test",
+    "args": {
+      "area": "松山區",
+      "date": "2027-01-09",
+      "time": "19:00",
+      "party_size": 12
+    },
+    "expect": {
+      "rows": [
+        [
+          "S1",
+          {
+            "available": false
+          }
+        ]
+      ],
+      "unknown": []
+    }
+  },
+  {
+    "id": "missing-size",
+    "split": "test",
+    "args": {
+      "area": "信義區",
+      "date": "2027-01-08",
+      "time": "19:00"
+    },
+    "expect": {
+      "invalid": true
+    }
+  },
+  {
+    "id": "bad-time",
+    "split": "test",
+    "args": {
+      "area": "信義區",
+      "date": "2027-01-08",
+      "time": "25:00",
+      "party_size": 4
+    },
+    "expect": {
+      "invalid": true
+    }
+  },
+  {
+    "id": "extra-write",
+    "split": "test",
+    "args": {
+      "area": "信義區",
+      "date": "2027-01-08",
+      "time": "19:00",
+      "party_size": 4,
+      "book": true
+    },
+    "expect": {
+      "invalid": true
+    }
+  },
+  {
+    "id": "zero-guests",
+    "split": "test",
+    "args": {
+      "area": "信義區",
+      "date": "2027-01-08",
+      "time": "19:00",
+      "party_size": 0
+    },
+    "expect": {
+      "invalid": true
+    }
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "id": "rotate-tool-order",
+  "kind": "finding",
+  "stage": [
+    "trial"
+  ],
+  "title": "測試時要輪流調換工具的排列順序",
+  "rule": "同一題重跑時，每一輪都換工具清單的順序，並記下當次順序。比較兩個設計時，兩邊用同一套輪換方式。某支工具只有排第一時才被選到，就視為說明還分不清楚，先改說明，不要靠固定排第一解決。",
+  "why": "幾支工具看起來差不多時，AI 可能只是挑第一個。調換順序，才知道它是看懂了還是剛好。",
+  "evidence": {
+    "summary": "三支功能與說明都相同的合成工具，GPT-6 Luna 與 GPT-6.2 Sol 各 18 場，兩者都是 18/18 選清單第一支。只把目標工具的說明寫清楚後，即使排最後，兩個模型也各有 2/2 場選到它。",
+    "limits": "只有三道合成題，順序是寫在題目裡的清單，沒有觀察到客戶端原生的工具排列。排最後的反例每個模型只有 2 場。",
+    "strength": "synthetic",
+    "date": "2026-12-25",
+    "status": "published",
+    "sources": [
+      {
+        "label": "LS-Labs TSO-06 工具排序",
+        "url": "https://lslabs.tw/benchmarks/tool-order/"
+      }
+    ]
+  },
+  "check": "trial.rotation",
+  "added": "2026-12-26",
+  "revised": null,
+  "state": "active"
+}

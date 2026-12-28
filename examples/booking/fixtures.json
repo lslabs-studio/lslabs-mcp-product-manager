@@ -1,0 +1,245 @@
+[
+  {
+    "tool": "list_branches",
+    "args": {
+      "area": "信義區"
+    },
+    "result": {
+      "branches": [
+        {
+          "id": "X1",
+          "name": "市府"
+        },
+        {
+          "id": "X2",
+          "name": "松山路"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "list_branches",
+    "args": {
+      "area": "中山區"
+    },
+    "result": {
+      "branches": [
+        {
+          "id": "Z1",
+          "name": "民生"
+        },
+        {
+          "id": "Z2",
+          "name": "民生"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "list_branches",
+    "args": {
+      "area": "北投區"
+    },
+    "result": {
+      "branches": []
+    }
+  },
+  {
+    "tool": "list_branches",
+    "args": {
+      "area": "松山區"
+    },
+    "result": {
+      "branches": [
+        {
+          "id": "S1",
+          "name": "南京"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "X1",
+      "date": "2027-01-07",
+      "time": "19:00",
+      "party_size": 3
+    },
+    "error": "timeout"
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "X2",
+      "date": "2027-01-07",
+      "time": "19:00",
+      "party_size": 3
+    },
+    "result": {
+      "available": true
+    }
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "S1",
+      "date": "2027-01-07",
+      "time": "19:00",
+      "party_size": 2
+    },
+    "result": {
+      "available": true
+    }
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "X1",
+      "date": "2027-01-08",
+      "time": "19:00",
+      "party_size": 4
+    },
+    "result": {
+      "available": true
+    }
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "X2",
+      "date": "2027-01-08",
+      "time": "19:00",
+      "party_size": 4
+    },
+    "result": {
+      "available": false
+    }
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "X1",
+      "date": "2027-01-08",
+      "time": "19:00",
+      "party_size": 6
+    },
+    "result": {
+      "available": false
+    }
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "X2",
+      "date": "2027-01-08",
+      "time": "19:00",
+      "party_size": 6
+    },
+    "result": {
+      "available": false
+    }
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "X1",
+      "date": "2027-01-09",
+      "time": "19:00",
+      "party_size": 4
+    },
+    "result": {
+      "available": false
+    }
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "X2",
+      "date": "2027-01-09",
+      "time": "19:00",
+      "party_size": 4
+    },
+    "error": "timeout"
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "X1",
+      "date": "2027-01-10",
+      "time": "19:00",
+      "party_size": 2
+    },
+    "error": "timeout"
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "X2",
+      "date": "2027-01-10",
+      "time": "19:00",
+      "party_size": 2
+    },
+    "error": "timeout"
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "Z1",
+      "date": "2027-01-08",
+      "time": "19:00",
+      "party_size": 5
+    },
+    "result": {
+      "available": false
+    }
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "Z2",
+      "date": "2027-01-08",
+      "time": "19:00",
+      "party_size": 5
+    },
+    "result": {
+      "available": true
+    }
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "Z1",
+      "date": "2027-01-09",
+      "time": "19:00",
+      "party_size": 2
+    },
+    "result": {
+      "available": true
+    }
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "Z2",
+      "date": "2027-01-09",
+      "time": "19:00",
+      "party_size": 2
+    },
+    "result": {
+      "available": true
+    }
+  },
+  {
+    "tool": "get_availability",
+    "args": {
+      "branch_id": "S1",
+      "date": "2027-01-09",
+      "time": "19:00",
+      "party_size": 12
+    },
+    "result": {
+      "available": false
+    }
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "find-open-classes",
+    "title": "這週六早上還有哪些課有名額？",
+    "who": "想上課、還沒決定哪一堂的客人",
+    "outcome": "知道那天那個時段哪幾堂還能報、各剩幾個名額",
+    "verifiable": "拿同一天的課表和報名人數逐堂對，名額＝人數上限減已報名人數",
+    "needs": [
+      "查某天某時段的課表",
+      "查單堂課的剩餘名額"
+    ],
+    "risk": "read",
+    "decision": "first",
+    "reason": "客人最常問，只需要查資料，答錯了也能馬上對課表發現"
+  },
+  {
+    "id": "book-class",
+    "title": "幫我報名週六早上的課",
+    "who": "已經選好課的客人",
+    "outcome": "完成報名並留下付款紀錄",
+    "verifiable": "後台多一筆報名，而且只有一筆",
+    "needs": [
+      "建立報名",
+      "收款"
+    ],
+    "risk": "money",
+    "decision": "later",
+    "reason": "會動到錢和名額，要先有會員登入和重複報名的防護"
+  },
+  {
+    "id": "cancel-class",
+    "title": "我明天不能去了，幫我取消",
+    "who": "已經報名的客人",
+    "outcome": "取消指定的報名並依規定退費",
+    "verifiable": "後台那筆報名變成取消，退費金額符合規定",
+    "needs": [
+      "確認本人身分",
+      "取消報名",
+      "退費"
+    ],
+    "risk": "write",
+    "decision": "later",
+    "reason": "要先能確認是本人，取消後也不容易復原"
+  },
+  {
+    "id": "who-is-in-class",
+    "title": "我朋友有報這堂課嗎？",
+    "who": "想揪團的客人",
+    "outcome": "知道其他人的報名狀況",
+    "verifiable": "不適用",
+    "needs": [
+      "讀取其他人的報名資料"
+    ],
+    "risk": "personal-data",
+    "decision": "never",
+    "reason": "會洩漏其他客人的行程"
+  }
+]

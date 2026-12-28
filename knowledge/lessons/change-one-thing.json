@@ -1,0 +1,28 @@
+{
+  "id": "change-one-thing",
+  "kind": "finding",
+  "stage": [
+    "design",
+    "trial"
+  ],
+  "title": "每次只改一個地方，才知道是什麼有用",
+  "rule": "修訂版要填 parent 與 change，相對上一版只改一件事，例如只改一支工具的說明，或只合併兩支工具。想同時改名稱又改說明時，拆成兩版。改完用同一份題目、同一個模型比較。不要把「變長」和「資訊變多」的效果混在一起下結論。",
+  "why": "同時改三個地方，分數變好也不知道該謝哪一個，變差也不知道該收回哪一個。",
+  "evidence": {
+    "summary": "Gemini 3.1 Flash-Lite，8 道適用題、每種寫法 96 次。原說明被先選 31 次，只換成等長的中性說法就有 41 次，寫明輸入條件為 71 次。少了等長對照，31 到 71 的差距會全部算成「補充資訊」的功勞。",
+    "limits": "單一模型與合成題。中性版同時換了措辭與長度，按工具排列重抽時，它和原說明的差距區間含零，不能當成長度的效果。",
+    "strength": "single-model",
+    "date": "2026-11-05",
+    "status": "published",
+    "sources": [
+      {
+        "label": "LS-Labs TSO-01 工具描述",
+        "url": "https://lslabs.tw/benchmarks/tool-selection/"
+      }
+    ]
+  },
+  "check": "design.one-change",
+  "added": "2026-12-26",
+  "revised": null,
+  "state": "active"
+}

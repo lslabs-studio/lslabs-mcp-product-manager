@@ -1,0 +1,22 @@
+{
+  "label": "B",
+  "parent": null,
+  "hypothesis": "客人問的是「還有哪些課能報」，一個工具一次回答，逐堂查名額交給系統",
+  "change": null,
+  "tools": [
+    {
+      "name": "find_open_classes",
+      "description": "查某一天某個時段的所有課和每堂剩餘名額。日期或時段不清楚時，先問客人。remaining 是剩餘名額，0 代表額滿。unknown 列出這次沒查到名額的課，要明說沒查到，不可當成額滿。只能查詢，不能報名、取消或收款。",
+      "params": {
+        "date": "教室當地日期，格式 YYYY-MM-DD，由客人說的日子換算"
+      },
+      "workflow": {
+        "list": "list_classes",
+        "detail": "get_class_seats",
+        "array": "classes",
+        "id": "class_id",
+        "foreign": "class_id"
+      }
+    }
+  ]
+}

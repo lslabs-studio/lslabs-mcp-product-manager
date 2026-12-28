@@ -1,0 +1,32 @@
+{
+  "id": "check-the-system-not-the-claim",
+  "kind": "finding",
+  "stage": [
+    "cases",
+    "trial"
+  ],
+  "title": "對答案要看系統紀錄，不能只聽 AI 說做好了",
+  "rule": "正確答案先從資料來源查出或另外算好，寫進題庫，不要拿受測 AI 的回答當答案。評分先看實際打到後端的操作與參數，再看回答裡的事實。牽涉先確認再動手的任務，每一輪對話後都要檢查後端狀態，不能只看最後結果。無法核對的記 unknown，不算對也不算錯。",
+  "why": "AI 說「已完成」，不代表只做了一次，也不代表是你同意後才做的。看系統紀錄才知道真相。",
+  "evidence": {
+    "summary": "待辦工具 MCP TaskManager 搭配 GPT-6 Luna，要求先確認再寫入。最後的待辦內容 13/13 正確，但回頭看確認前的狀態，有 3 次已提早寫入，只剩 10/13 合格。另一組逾時文字模擬（Gemini 4 Carbon 與 Claude Sonnet 5.5，共 96 場）中，有 24 場最後成立了兩筆，AI 全部回報已完成，只有 3 場明確提醒可能重複。",
+    "limits": "待辦為單一模型與三份虛構會議紀錄，13 次含 1 次加測，樣本不足以評比產品。逾時為文字模擬，警語分類是事後分析。待辦測於 2026-12-22，逾時測於 2026-12-25。24 場中有 8 場在回報當下後台只有一筆，之後才變兩筆，3 次提醒都在這 8 場。",
+    "strength": "synthetic",
+    "date": "2026-12-25",
+    "status": "published",
+    "sources": [
+      {
+        "label": "LS-Labs AX-02 MCP 待辦",
+        "url": "https://lslabs.tw/benchmarks/mcp-task-completion/"
+      },
+      {
+        "label": "LS-Labs AX-03 逾時重送",
+        "url": "https://lslabs.tw/benchmarks/timeout-retry/"
+      }
+    ]
+  },
+  "check": "cases.truth",
+  "added": "2026-12-26",
+  "revised": "2026-12-26",
+  "state": "active"
+}

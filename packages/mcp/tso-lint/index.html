@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+  <title>tso-lint · MCP query playground</title>
+  <link rel="icon" type="image/svg+xml" href="ui/mark.svg">
+  <link rel="stylesheet" href="ui/style.css">
+  <script defer src="engine/check.js"></script>
+  <script defer src="ui/words.js"></script>
+  <script defer src="ui/inspect.js"></script>
+  <script defer src="ui/port.js"></script>
+  <script defer src="ui/query.js"></script>
+  <script defer src="ui/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#queries" data-text="skip">Skip to queries</a>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <img src="ui/mark.svg" width="34" height="34" alt="">
+        <strong>tso-lint</strong>
+        <span class="brand-sub" data-text="app">MCP playground</span>
+      </div>
+      <div class="actions">
+        <span class="local">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9h14v11H5zM8 9V7a4 4 0 1 1 8 0v2M12 14v2"/></svg>
+          <span data-text="local">Local only</span>
+        </span>
+        <button id="lang" type="button" class="plain" lang="zh-TW">繁中</button>
+        <button id="load" class="primary" type="button" aria-haspopup="dialog" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
+          <span data-text="import">Import JSON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <p id="boot" class="wrap" role="alert">Open index.html alongside its engine and ui folders in a browser with JavaScript enabled.</p>
+  <main class="wrap" id="app" hidden>
+    <section class="intro" aria-labelledby="heading">
+      <div>
+        <div class="label">
+          <span id="source"></span>
+          <span data-text="model">Text match simulation</span>
+        </div>
+        <h1 id="heading"></h1>
+        <p id="summary" role="status"></p>
+      </div>
+      <button type="button" id="share" aria-haspopup="dialog" data-label="share">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5h10v10M20 5 8 17M9 5H4v15h15v-5"/></svg>
+        <span class="wide" data-text="share">Export results</span>
+        <span class="narrow" data-text="shortExport">Export</span>
+      </button>
+    </section>
+    <p id="general-error" role="alert" class="error"></p>
+    <details id="warnings" hidden>
+      <summary id="warning-label"></summary>
+      <ul id="warning-list"></ul>
+    </details>
+
+    <section class="patch surface" aria-labelledby="tool-title">
+      <div class="toolbar">
+        <div class="which">
+          <h2 id="tool-title" data-text="tool">Tool diff</h2>
+          <select id="tool" data-label="pick" aria-label="Choose a tool"></select>
+        </div>
+        <div class="buttons">
+          <button class="plain" type="button" id="reset" data-label="reset" hidden>
+            <span class="wide" data-text="reset">Reset example</span>
+            <span class="narrow" data-text="shortReset">Reset</span>
+          </button>
+          <button type="button" id="edit" data-label="edit">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l5-1L21 7l-4-4L5 15z"/></svg>
+            <span class="wide" data-text="edit">Edit description</span>
+            <span class="narrow" data-text="shortEdit">Edit</span>
+          </button>
+        </div>
+      </div>
+      <div class="definitions">
+        <div class="definition old">
+          <span class="key"><span aria-hidden="true">−</span><span data-text="before">Before</span></span>
+          <p class="description" id="before" dir="auto"></p>
+        </div>
+        <div class="definition new">
+          <span class="key"><span aria-hidden="true">+</span><span data-text="after">After</span></span>
+          <p class="description" id="after" dir="auto"></p>
+          <div id="editor" hidden>
+            <label for="description" class="sr" data-text="description">Proposed description</label>
+            <textarea id="description" rows="3" spellcheck="false" autocomplete="off" aria-describedby="draft-hint edit-error" dir="auto"></textarea>
+            <p id="edit-error" class="error" role="alert"></p>
+            <div class="editor-buttons">
+              <span id="draft-hint" data-text="pending">Results show the last comparison.</span>
+              <div class="buttons">
+                <button type="button" id="cancel-edit" data-text="cancel">Cancel</button>
+                <button type="button" id="compare" class="primary" data-text="compare">Compare</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p id="demo-hint" hidden>
+        <button type="button" class="as-link" id="both" data-text="try">Try both descriptions together</button>
+      </p>
+    </section>
+
+    <section class="workspace surface" aria-label="Query comparison" data-label="results">
+      <div class="matrix">
+        <div class="toolbar">
+          <h2><span data-text="queries">Queries</span> <span id="count"></span></h2>
+          <div class="choices">
+            <button type="button" id="add" aria-haspopup="dialog">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>
+              <span data-text="add">Add query</span>
+            </button>
+            <select id="filter" data-label="filter" aria-label="Filter queries">
+              <option value="all" data-text="all">All changes</option>
+              <option value="regression" data-text="losses">Regressions</option>
+              <option value="gain" data-text="gains">Gains</option>
+              <option value="uncertain" data-text="uncertain">Uncertain</option>
+              <option value="unchanged" data-text="same">Unchanged</option>
+            </select>
+            <select id="k" aria-label="Shortlist size" data-label="size"></select>
+          </div>
+        </div>
+        <div class="heads" aria-hidden="true">
+          <span data-text="query">Query</span><span data-text="before">Before</span>
+          <span data-text="after">After</span><span data-text="change">Change</span>
+        </div>
+        <div id="queries" tabindex="-1"></div>
+      </div>
+      <div id="details" tabindex="-1" aria-label="Match details" data-label="details" role="region"></div>
+    </section>
+    <footer>
+      <p data-text="scope">Word overlap estimates the shortlist. No model ran and no tool was called.</p>
+      <a id="method" href="https://lslabs.tw/en/benchmarks/recall-vs-selection/" target="_blank" rel="noopener noreferrer">
+        <span data-text="research">How LS-Labs tests tool discovery</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 5h12v12M19 5 5 19"/></svg>
+      </a>
+    </footer>
+  </main>
+
+  <dialog id="imports" aria-labelledby="input-title">
+    <div class="dialog-head">
+      <h2 id="input-title" data-text="loadTitle">Compare your tools</h2>
+      <button type="button" class="close plain" data-label="close" aria-label="Close" data-dismiss="imports">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <p data-text="loadHelp">Paste JSON or open files. Only this tab reads your data.</p>
+      <div class="modes">
+        <button id="full-mode" type="button" aria-pressed="true" aria-controls="full" data-text="full">One JSON file</button>
+        <button id="split-mode" type="button" aria-pressed="false" aria-controls="split" data-text="split">Tools and queries</button>
+      </div>
+      <div id="full">
+        <div class="field">
+          <label for="project" data-text="project">tools/list or replay JSON</label>
+          <label class="file-link"><span data-text="file">Open file</span>
+            <input id="project-file" type="file" accept=".json,application/json" data-for="project" class="sr" data-label="loadProject">
+          </label>
+        </div>
+        <textarea id="project" rows="10" spellcheck="false" autocomplete="off"></textarea>
+        <p class="hint" data-text="quick">With a single tool list, add one query and edit a description to compare versions.</p>
+      </div>
+      <div id="split" hidden>
+        <div class="twins">
+          <div>
+            <div class="field">
+              <label for="before-json" data-text="beforeList">Before · tools/list</label>
+              <label class="file-link"><span data-text="file">Open file</span>
+                <input type="file" accept=".json,application/json" data-for="before-json" class="sr" data-label="loadBefore">
+              </label>
+            </div>
+            <textarea id="before-json" rows="6" spellcheck="false" autocomplete="off"></textarea>
+          </div>
+          <div>
+            <div class="field">
+              <label for="after-json" data-text="afterList">After · tools/list</label>
+              <label class="file-link"><span data-text="file">Open file</span>
+                <input type="file" accept=".json,application/json" data-for="after-json" class="sr" data-label="loadAfter">
+              </label>
+            </div>
+            <textarea id="after-json" rows="6" spellcheck="false" autocomplete="off"></textarea>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cases-json" data-text="cases">Query cases</label>
+          <label class="file-link"><span data-text="file">Open file</span>
+            <input type="file" accept=".json,application/json" data-for="cases-json" class="sr" data-label="loadCases">
+          </label>
+        </div>
+        <textarea id="cases-json" rows="5" spellcheck="false" autocomplete="off"></textarea>
+      </div>
+      <p class="hint" data-text="inputHint">Use the same expected tool names for both versions. An empty expected array means no tool should match.</p>
+      <p id="input-error" role="alert" class="error"></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="plain" id="example" data-text="useExample">Load example</button>
+      <button id="load-run" type="button" class="primary" data-text="compare">Compare</button>
+    </div>
+  </dialog>
+
+  <dialog id="question" aria-labelledby="query-title">
+    <div class="dialog-head">
+      <h2 id="query-title" data-text="add">Add query</h2>
+      <button type="button" class="close plain" data-label="close" aria-label="Close" data-dismiss="question">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <p id="case-intro"></p>
+      <label class="query-label" for="query-text" data-text="ask">What would a user ask?</label>
+      <textarea id="query-text" rows="3" autofocus maxlength="2000" spellcheck="false" dir="auto" autocomplete="off"></textarea>
+      <label class="query-label" for="expected" data-text="wanted">Which tool should appear?</label>
+      <select id="expected"></select>
+      <label id="named" for="direct">
+        <input id="direct" type="checkbox">
+        <span data-text="namesTool">The query names the tool directly.</span>
+      </label>
+      <p id="case-error" role="alert" class="error"></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="plain" data-text="cancel" data-dismiss="question">Cancel</button>
+      <button type="button" class="primary" id="add-case" data-text="compare">Compare</button>
+    </div>
+  </dialog>
+
+  <dialog id="exports" aria-labelledby="export-title">
+    <div class="dialog-head">
+      <h2 id="export-title" data-text="pr">PR summary</h2>
+      <button type="button" class="close plain" data-label="close" aria-label="Close" data-dismiss="exports">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <p data-text="preview">Check the text before copying. It excludes your tool names and queries.</p>
+      <textarea id="summary-text" aria-labelledby="export-title" readonly rows="6"></textarea>
+      <div class="copy-bar"><p id="copy-status" role="status"></p>
+        <button type="button" id="copy" class="primary" data-text="copy">Copy summary</button>
+      </div>
+      <div class="replays">
+        <h3 data-text="redactTitle">Redacted replay</h3>
+        <p data-text="redactHint">Names and words are replaced with codes. Word frequencies and relationships remain visible. Review the file before sharing.</p>
+        <button type="button" id="redact" data-text="redact">Save redacted JSON</button>
+        <p id="redact-error" role="alert" class="error"></p>
+      </div>
+      <div class="private">
+        <h3 data-text="private">Private replay</h3>
+        <p data-text="privateHint">This file includes the full tool definitions and queries. Keep it private.</p>
+        <button type="button" id="download" data-text="download">Save private JSON</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

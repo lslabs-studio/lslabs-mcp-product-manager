@@ -1,0 +1,29 @@
+{
+  "id": "writes-need-dedupe-first",
+  "kind": "finding",
+  "stage": [
+    "tasks",
+    "design",
+    "deliver"
+  ],
+  "title": "暫緩的功能要寫清楚缺什麼，寫入類先補防重複",
+  "rule": "每個 later 或 never 的任務都要寫 reason，講出具體缺口，不要只寫「之後再做」。只要牽涉建立、預訂或扣款，就把「後端用同一個請求編號擋掉重複」列為開放前的條件，並寫進給工程師的 next-steps。不要用「重送前先查一次狀態」當作唯一的保護。",
+  "why": "網路斷掉時，AI 可能把同一筆預訂送出兩次。先查一次也不一定看得到，因為第一筆可能還在路上。這次測過有效的做法，是由系統擋下重複的那一筆。",
+  "evidence": {
+    "summary": "文字模擬的訂位與客服工單，Gemini 4 Carbon 與 Claude Sonnet 5.5 共 96 場。只看第一筆已寫入或晚到的 64 場：直接重送有 16/16 重複，先查狀態仍有 8/16，後端用同一請求編號防重的兩種設計各 0/16。查狀態失手的 8 場全是第一筆晚到。",
+    "limits": "不是真實網站，每個模型在每種條件只跑兩次，畫面固定催促重送。有防重時兩個模型都帶回原編號，沒有測漏帶或換新編號的情況，不能推估實際重複率。",
+    "strength": "synthetic",
+    "date": "2026-12-25",
+    "status": "published",
+    "sources": [
+      {
+        "label": "LS-Labs AX-03 逾時重送",
+        "url": "https://lslabs.tw/benchmarks/timeout-retry/"
+      }
+    ]
+  },
+  "check": "tasks.deferred-reasons",
+  "added": "2026-12-26",
+  "revised": "2026-12-26",
+  "state": "active"
+}

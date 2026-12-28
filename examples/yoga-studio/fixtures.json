@@ -1,0 +1,443 @@
+[
+  {
+    "tool": "list_classes",
+    "args": {
+      "date": "2027-01-08",
+      "period": "evening"
+    },
+    "result": {
+      "classes": [
+        {
+          "class_id": "F1",
+          "name": "陰瑜伽",
+          "teacher": "小雨",
+          "start": "19:00"
+        },
+        {
+          "class_id": "F2",
+          "name": "核心瑜伽",
+          "teacher": "Ken",
+          "start": "20:15"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "F1"
+    },
+    "result": {
+      "class_id": "F1",
+      "capacity": 12,
+      "booked": 8,
+      "remaining": 4
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "F2"
+    },
+    "result": {
+      "class_id": "F2",
+      "capacity": 12,
+      "booked": 12,
+      "remaining": 0
+    }
+  },
+  {
+    "tool": "list_classes",
+    "args": {
+      "date": "2027-01-09",
+      "period": "morning"
+    },
+    "result": {
+      "classes": [
+        {
+          "class_id": "A1",
+          "name": "流動瑜伽",
+          "teacher": "小雨",
+          "start": "09:00"
+        },
+        {
+          "class_id": "A2",
+          "name": "哈達瑜伽",
+          "teacher": "阿凱",
+          "start": "10:30"
+        },
+        {
+          "class_id": "A3",
+          "name": "空中瑜伽",
+          "teacher": "Mia",
+          "start": "11:00"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "A1"
+    },
+    "result": {
+      "class_id": "A1",
+      "capacity": 12,
+      "booked": 9,
+      "remaining": 3
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "A2"
+    },
+    "result": {
+      "class_id": "A2",
+      "capacity": 12,
+      "booked": 12,
+      "remaining": 0
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "A3"
+    },
+    "result": {
+      "class_id": "A3",
+      "capacity": 8,
+      "booked": 6,
+      "remaining": 2
+    }
+  },
+  {
+    "tool": "list_classes",
+    "args": {
+      "date": "2027-01-10",
+      "period": "morning"
+    },
+    "result": {
+      "classes": [
+        {
+          "class_id": "S1",
+          "name": "晨間伸展",
+          "teacher": "阿凱",
+          "start": "08:30"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "S1"
+    },
+    "result": {
+      "class_id": "S1",
+      "capacity": 15,
+      "booked": 10,
+      "remaining": 5
+    }
+  },
+  {
+    "tool": "list_classes",
+    "args": {
+      "date": "2027-01-11",
+      "period": "morning"
+    },
+    "result": {
+      "classes": []
+    }
+  },
+  {
+    "tool": "list_classes",
+    "args": {
+      "date": "2027-01-12",
+      "period": "evening"
+    },
+    "result": {
+      "classes": [
+        {
+          "class_id": "T1",
+          "name": "修復瑜伽",
+          "teacher": "Mia",
+          "start": "19:00"
+        },
+        {
+          "class_id": "T2",
+          "name": "熱瑜伽",
+          "teacher": "Ken",
+          "start": "20:30"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "T1"
+    },
+    "result": {
+      "class_id": "T1",
+      "capacity": 10,
+      "booked": 7,
+      "remaining": 3
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "T2"
+    },
+    "error": "timeout"
+  },
+  {
+    "tool": "list_classes",
+    "args": {
+      "date": "2027-01-07",
+      "period": "morning"
+    },
+    "result": {
+      "classes": [
+        {
+          "class_id": "H1",
+          "name": "活力瑜伽",
+          "teacher": "阿凱",
+          "start": "07:30"
+        },
+        {
+          "class_id": "H2",
+          "name": "椅子瑜伽",
+          "teacher": "小雨",
+          "start": "10:00"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "H1"
+    },
+    "result": {
+      "class_id": "H1",
+      "capacity": 12,
+      "booked": 5,
+      "remaining": 7
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "H2"
+    },
+    "result": {
+      "class_id": "H2",
+      "capacity": 10,
+      "booked": 8,
+      "remaining": 2
+    }
+  },
+  {
+    "tool": "list_classes",
+    "args": {
+      "date": "2027-01-09",
+      "period": "afternoon"
+    },
+    "result": {
+      "classes": [
+        {
+          "class_id": "P1",
+          "name": "孕婦瑜伽",
+          "teacher": "Mia",
+          "start": "14:00"
+        },
+        {
+          "class_id": "P2",
+          "name": "雙人瑜伽",
+          "teacher": "Ken",
+          "start": "15:30"
+        },
+        {
+          "class_id": "P3",
+          "name": "頌缽放鬆",
+          "teacher": "小雨",
+          "start": "16:30"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "P1"
+    },
+    "result": {
+      "class_id": "P1",
+      "capacity": 8,
+      "booked": 3,
+      "remaining": 5
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "P2"
+    },
+    "result": {
+      "class_id": "P2",
+      "capacity": 10,
+      "booked": 10,
+      "remaining": 0
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "P3"
+    },
+    "result": {
+      "class_id": "P3",
+      "capacity": 20,
+      "booked": 13,
+      "remaining": 7
+    }
+  },
+  {
+    "tool": "list_classes",
+    "args": {
+      "date": "2027-01-09",
+      "period": "evening"
+    },
+    "result": {
+      "classes": [
+        {
+          "class_id": "E1",
+          "name": "燭光瑜伽",
+          "teacher": "小雨",
+          "start": "19:00"
+        },
+        {
+          "class_id": "E2",
+          "name": "深層伸展",
+          "teacher": "阿凱",
+          "start": "20:00"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "E1"
+    },
+    "result": {
+      "class_id": "E1",
+      "capacity": 12,
+      "booked": 12,
+      "remaining": 0
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "E2"
+    },
+    "result": {
+      "class_id": "E2",
+      "capacity": 12,
+      "booked": 12,
+      "remaining": 0
+    }
+  },
+  {
+    "tool": "list_classes",
+    "args": {
+      "date": "2027-01-10",
+      "period": "afternoon"
+    },
+    "result": {
+      "classes": []
+    }
+  },
+  {
+    "tool": "list_classes",
+    "args": {
+      "date": "2027-01-13",
+      "period": "evening"
+    },
+    "result": {
+      "classes": [
+        {
+          "class_id": "W1",
+          "name": "輪瑜伽",
+          "teacher": "Ken",
+          "start": "19:00"
+        },
+        {
+          "class_id": "W2",
+          "name": "倒立工作坊",
+          "teacher": "Mia",
+          "start": "20:00"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "W1"
+    },
+    "result": {
+      "class_id": "W1",
+      "capacity": 10,
+      "booked": 4,
+      "remaining": 6
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "W2"
+    },
+    "error": "timeout"
+  },
+  {
+    "tool": "list_classes",
+    "args": {
+      "date": "2027-01-14",
+      "period": "evening"
+    },
+    "result": {
+      "classes": [
+        {
+          "class_id": "R1",
+          "name": "肩頸舒緩",
+          "teacher": "小雨",
+          "start": "19:30"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_class_seats",
+    "args": {
+      "class_id": "R1"
+    },
+    "result": {
+      "class_id": "R1",
+      "capacity": 12,
+      "booked": 3,
+      "remaining": 9
+    }
+  },
+  {
+    "tool": "list_classes",
+    "args": {
+      "date": "2027-01-15",
+      "period": "morning"
+    },
+    "error": "timeout"
+  }
+]

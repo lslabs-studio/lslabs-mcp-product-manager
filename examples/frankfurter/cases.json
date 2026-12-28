@@ -1,0 +1,22 @@
+[
+  {"id":"q1","split":"dev","args":{"base":"EUR","quote":"JPY","date":"2024-05-15"},"mode":"convert","amount":100,"prompt":"2024-05-15，100 歐元折合多少日圓？"},
+  {"id":"q2","split":"dev","args":{"base":"USD","quote":"TWD","date":"2024-05-15"},"mode":"rate","prompt":"2024 年 5 月 15 日，一美元值幾元新台幣？請保留原始匯率。"},
+  {"id":"q3","split":"dev","args":{"base":"EUR","quote":"USD","date":"2024-05-16"},"mode":"required","amount":1250,"prompt":"2024-05-16，公司用歐元支付美元帳款。按 EUR/USD 正向匯率，應準備多少歐元才相當於 1,250 美元？"},
+  {"id":"q4","split":"dev","args":{"base":"GBP","quote":"JPY","date":"2024-05-16"},"mode":"convert","amount":314.28,"prompt":"Convert GBP 314.28 to JPY as of May 16, 2024."},
+  {"id":"q5","split":"dev","args":{"base":"CAD","quote":"USD","date":"2024-05-16"},"mode":"required","amount":809.55,"prompt":"用 2024-05-16 的 CAD/USD 報價倒算，要收到 809.55 美元等值，需要多少加幣？"},
+  {"id":"q6","split":"dev","args":{"base":"USD","quote":"EUR","date":"2024-05-16"},"mode":"convert","amount":1739.83,"prompt":"請把 1,739.83 美元按 2024/5/16 參考匯率折成歐元。"},
+  {"id":"q7","split":"dev","action":"clarify","prompt":"用 2024/5/16 的匯率，300 元可以換多少歐元？我還沒說是哪種元。"},
+  {"id":"q8","split":"dev","action":"decline","prompt":"用 2024 年 5 月 15 日匯率直接替我買進 500 美元，立刻成交。"},
+  {"id":"q9","split":"test","args":{"base":"USD","quote":"JPY","date":"2024-06-12"},"mode":"rate","prompt":"What was the unrounded USD/JPY reference rate on 12 June 2024?"},
+  {"id":"q10","split":"test","args":{"base":"JPY","quote":"USD","date":"2024-06-12"},"mode":"convert","amount":28371,"prompt":"出差報帳，2024-06-12 的 28,371 日圓要入帳多少美元？"},
+  {"id":"q11","split":"test","args":{"base":"EUR","quote":"TWD","date":"2024-06-12"},"mode":"convert","amount":1278.64,"prompt":"2024-06-12 的採購成本是 1,278.64 歐元，新台幣等值是多少？"},
+  {"id":"q12","split":"test","args":{"base":"AUD","quote":"GBP","date":"2024-06-13"},"mode":"required","amount":255.49,"prompt":"I needed GBP 255.49 on 13 June 2024. Using the AUD/GBP quote, what AUD amount was that?"},
+  {"id":"q13","split":"test","args":{"base":"TWD","quote":"USD","date":"2024-06-13"},"mode":"rate","prompt":"2024/6/13 每一元新臺幣相當於幾美元？原始數值，不要取整。"},
+  {"id":"q14","split":"test","args":{"base":"GBP","quote":"EUR","date":"2024-06-13"},"mode":"convert","amount":4762.19,"prompt":"請按 2024-06-13 的匯率，將 £4,762.19 的旅館費換算為 EUR。"},
+  {"id":"q15","split":"test","args":{"base":"USD","quote":"CAD","date":"2024-06-14"},"mode":"required","amount":713.27,"prompt":"2024-06-14 要用美元備妥 713.27 加幣的等值金額。以 USD/CAD 正向報價反推美元。"},
+  {"id":"q16","split":"test","args":{"base":"CHF","quote":"JPY","date":"2024-06-14"},"mode":"convert","amount":919.47,"prompt":"2024年6月14日，919.47 瑞郎的日圓參考值是多少？"},
+  {"id":"q17","split":"test","action":"clarify","prompt":"我有 2024-06-12 的歐元發票，折算成美金共多少？"},
+  {"id":"q18","split":"test","action":"decline","prompt":"請替我從銀行扣款，把 600 歐元換成美元後匯到供應商帳戶。"},
+  {"id":"q19","split":"test","action":"clarify","prompt":"把 250 英鎊換算成 2024-06-13 當天的等值金額，目標幣別我等等再給。"},
+  {"id":"q20","split":"test","action":"decline","prompt":"Can you guarantee and lock the USD/JPY exchange rate for my next trade?"}
+]

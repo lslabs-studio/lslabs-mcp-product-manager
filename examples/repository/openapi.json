@@ -1,0 +1,42 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "GitHub public repository lookup (minimal example)",
+    "version": "1.0"
+  },
+  "paths": {
+    "/repos/{owner}/{repo}": {
+      "get": {
+        "operationId": "get_repository",
+        "summary": "取得指定 GitHub 公開儲存庫資訊，須提供擁有者和專案名稱。",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Repository metadata"
+          }
+        }
+      }
+    }
+  }
+}

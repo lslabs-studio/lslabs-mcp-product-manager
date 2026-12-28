@@ -1,0 +1,9 @@
+{
+  "name": "@lslabs/mcp-product-manager",
+  "version": "0.6.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "demo": "node ../../cli.mjs build ../../examples/booking"
+  }
+}

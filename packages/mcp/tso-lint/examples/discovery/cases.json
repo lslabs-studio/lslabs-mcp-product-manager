@@ -1,0 +1,40 @@
+[
+  {
+    "id": "intent",
+    "query": "Is a size small still available?",
+    "group": "indirect",
+    "expected": [
+      "check_stock"
+    ]
+  },
+  {
+    "id": "direct",
+    "query": "Use check_stock",
+    "group": "direct",
+    "expected": [
+      "check_stock"
+    ]
+  },
+  {
+    "id": "gain",
+    "query": "Inventory for a blue jacket",
+    "group": "indirect",
+    "expected": [
+      "check_stock"
+    ]
+  },
+  {
+    "id": "near",
+    "query": "Reserve an item",
+    "group": "indirect",
+    "expected": [
+      "reserve_stock"
+    ]
+  },
+  {
+    "id": "control",
+    "query": "Recommend a hiking trail",
+    "group": "negative",
+    "expected": []
+  }
+]

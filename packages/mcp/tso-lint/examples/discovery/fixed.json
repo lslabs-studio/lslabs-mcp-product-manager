@@ -1,0 +1,28 @@
+{
+  "tools": [
+    {
+      "name": "check_stock",
+      "description": "Get inventory for a product, including available sizes and colors.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "store_hours",
+      "description": "Show opening hours for a shop.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "reserve_stock",
+      "description": "Reserve an item after a customer confirms.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "count-situations-not-repeats",
+  "kind": "finding",
+  "stage": [
+    "cases",
+    "trial"
+  ],
+  "title": "題目要夠多種，同一題重跑不算新題",
+  "rule": "dev 與 test 各自至少要有一題該查、一題該追問、一題該婉拒。test 至少 6 種情境，建議 12 種以上。每題重跑是為了看穩不穩，報告要分開寫「幾種情境」和「各跑幾次」。兩個設計都拿滿分時，結論寫「這份題目分不出高下」，並補 2 到 3 題更難的練習題再測一次，不要寫成一樣好。補過一次仍全過，就依平手規則選版，報告寫明練習題沒有分出高下。",
+  "why": "同一題考十次，只能知道他會不會這一題。多準備幾種情況，才看得出工具在哪裡會出錯。",
+  "evidence": {
+    "summary": "12 道合成需求、Claude Opus 5.6 與 GPT-6 Luna 各 36 場。目標放進清單時兩者都 12/12 選對，拿掉目標時都 12/12 停手。全部滿分，因此量不出選擇能力的差別。",
+    "limits": "6 種與 12 種是本框架的實務門檻，不是統計檢定算出來的樣本數。這組結果來自單次作答的合成題。",
+    "strength": "synthetic",
+    "date": "2026-12-26",
+    "status": "published",
+    "sources": [
+      {
+        "label": "LS-Labs TSO-07 入圍與首選",
+        "url": "https://lslabs.tw/benchmarks/recall-vs-selection/"
+      }
+    ]
+  },
+  "check": "cases.coverage",
+  "added": "2026-12-26",
+  "revised": "2026-12-26",
+  "state": "active"
+}

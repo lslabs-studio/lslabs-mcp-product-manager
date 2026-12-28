@@ -1,0 +1,52 @@
+{
+  "name": "lslabs-mcp-product-manager",
+  "version": "0.6.1",
+  "description": "Choose a customer task, build a working read-only MCP server and test the questions your tools miss.",
+  "keywords": ["mcp", "model-context-protocol", "agent-evaluation", "tool-calling", "replay", "idempotency", "offline"],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "lslabs-mcp-product-manager": "cli.mjs",
+    "ax-replay": "packages/ax-replay/cli.mjs",
+    "ax-checkout-lab": "packages/ax-checkout-lab/cli.mjs"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "demo": "node cli.mjs demo",
+    "test": "node --test",
+    "study": "node cli.mjs build examples/booking",
+    "replay": "node packages/ax-replay/cli.mjs",
+    "checkout": "node packages/ax-checkout-lab/cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "scripts/standalone.mjs",
+    "index.html",
+    "engine",
+    "ui",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "run-demo.cmd",
+    "packages",
+    "examples",
+    "agents",
+    "guide",
+    "knowledge",
+    "SKILL.md",
+    "test",
+    "README.md",
+    "README.zh-TW.md",
+    "README.zh-CN.md",
+    "README.ja.md",
+    "GUIDE.zh-TW.md",
+    "EXAMPLES.md",
+    "docs",
+    "METHOD.md"
+  ],
+  "license": "MIT"
+}

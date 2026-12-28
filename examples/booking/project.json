@@ -1,0 +1,12 @@
+{
+  "task": "查星期五晚上七點，信義區哪些分店還有四人桌",
+  "workflow": {
+    "name": "find_available_tables",
+    "description": "查詢區域內符合日期、當地時間和人數的空位。未查成的分店單獨列出。只查詢，不代訂。",
+    "list": "list_branches",
+    "detail": "get_availability",
+    "array": "branches",
+    "id": "id",
+    "foreign": "branch_id"
+  }
+}

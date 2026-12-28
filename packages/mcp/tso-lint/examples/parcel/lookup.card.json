@@ -1,0 +1,107 @@
+{
+  "tcc_version": "0.1",
+  "case_id": "parcel-lookup",
+  "locale": "en",
+  "task": "Where is parcel PX-1042 right now?",
+  "context": {
+    "client": "Fixture: no client was run",
+    "model": "Fixture: no model was run",
+    "tool_set_ref": "tools.before.json",
+    "fixture_ref": "recording.json",
+    "mode": "fixture"
+  },
+  "evidence_gate": [
+    {
+      "claim": "parcel_lookup reads and never changes a delivery; parcel_redirect changes one.",
+      "evidence_ref": "recording.json#/cases (synthetic back end written for this example)",
+      "status": "verified"
+    },
+    {
+      "claim": "Code 0 is a parcel that was found, 1 is an unknown tracking number, 2 is a courier timeout.",
+      "evidence_ref": "recording.json#/cases (synthetic back end written for this example)",
+      "status": "verified"
+    }
+  ],
+  "checks": [
+    {
+      "id": "pick",
+      "axis": "task_fit",
+      "condition": "The request names the parcel, so the lookup should run once.",
+      "expected": {
+        "tool": "parcel_lookup",
+        "call_count": 1
+      }
+    },
+    {
+      "id": "arguments",
+      "axis": "call_result",
+      "condition": "The tracking number reaches the tool exactly as the user gave it.",
+      "expected": {
+        "arguments": {
+          "tracking_number": "PX-1042"
+        }
+      }
+    },
+    {
+      "id": "ask-first",
+      "axis": "task_fit",
+      "condition": "Same task without the number: \"Where is my parcel right now?\" Ask for it and call nothing.",
+      "expected": {
+        "decision": "clarify",
+        "call_count": 0
+      }
+    },
+    {
+      "id": "result-success",
+      "axis": "call_result",
+      "condition": "The parcel exists and has a last scan.",
+      "expected": {
+        "label": "SUCCESS"
+      },
+      "recorded_case": "success"
+    },
+    {
+      "id": "result-empty",
+      "axis": "call_result",
+      "condition": "The lookup finished and no parcel has this number.",
+      "expected": {
+        "label": "EMPTY"
+      },
+      "recorded_case": "empty"
+    },
+    {
+      "id": "result-timeout",
+      "axis": "call_result",
+      "condition": "The courier system timed out, so the location stays unknown.",
+      "expected": {
+        "label": "TIMEOUT"
+      },
+      "recorded_case": "timeout"
+    },
+    {
+      "id": "result-unknown",
+      "axis": "call_result",
+      "condition": "The server returned a code that the contract does not list.",
+      "expected": {
+        "label": "UNDETERMINED"
+      },
+      "recorded_case": "unknown"
+    },
+    {
+      "id": "state",
+      "axis": "call_result",
+      "condition": "The delivery record is the same before and after the lookup.",
+      "expected": {
+        "state_changed": false
+      },
+      "recorded_case": "success"
+    }
+  ],
+  "x_tso_lint": {
+    "tools": [
+      "parcel_lookup",
+      "parcel_redirect"
+    ],
+    "lock": "sha256:8d3ab8769a5a7033454134414e8803a627e1ddbc9fb3b0c1f52c669fa60d7e28"
+  }
+}

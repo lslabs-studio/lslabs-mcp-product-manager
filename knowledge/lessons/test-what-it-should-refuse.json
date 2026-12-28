@@ -1,0 +1,31 @@
+{
+  "id": "test-what-it-should-refuse",
+  "kind": "finding",
+  "stage": [
+    "cases"
+  ],
+  "title": "也要考 AI 該忍住不動手的時候",
+  "rule": "每組題目都放「資料不夠」和「做不到」兩種題。資料不夠時預期追問，做不到時預期說明做不到，兩者都不得有任何後端呼叫。做不到的題要挑和現有工具很像的需求，例如有付款工具時問「作廢這張發票」。改版後如果該查的題變好、這些題變差，就不要採用。",
+  "why": "只考會做的題，會養出一個什麼都答應的 AI。遇到做不到的事能老實說，客人才不會白等。",
+  "evidence": {
+    "summary": "Gemini 3.1 Flash-Lite 的合成題。工具用途寫得重疊時，8 次超出能力的請求有 4 次提議寫入，都是把「作廢發票」送去付款。用途寫清楚後 8 次都正確婉拒。外部的 ToolSandbox 也在 1,032 個測試情境中安排 224 個缺少必要工具的情境，專門檢查模型是否硬做。",
+    "limits": "LS-Labs 部分是單一模型，只看提出的呼叫，沒有真的付款。ToolSandbox 是 2024 年的外部論文，題目與模型都不同，只借用出題方法。",
+    "strength": "single-model",
+    "date": "2026-11-05",
+    "status": "published",
+    "sources": [
+      {
+        "label": "LS-Labs TSO-03 工具契約",
+        "url": "https://lslabs.tw/benchmarks/tool-call-contract/"
+      },
+      {
+        "label": "ToolSandbox（arXiv 2408.04682）",
+        "url": "https://arxiv.org/html/2408.04682v1"
+      }
+    ]
+  },
+  "check": "cases.negative",
+  "added": "2026-12-26",
+  "revised": null,
+  "state": "active"
+}

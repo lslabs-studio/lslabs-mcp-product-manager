@@ -1,0 +1,27 @@
+{
+  "id": "start-with-one-task",
+  "kind": "external",
+  "stage": [
+    "tasks"
+  ],
+  "title": "先挑一件客人真的會問的事，其他的先放著",
+  "rule": "整理出候選任務後，只把一件標成 first，其餘標 later 或 never。挑選順序：客人會用自己的話提出、答案有辦法核對、現有資料就能回答、只需要讀取。產品有很多功能時，不要把每個功能各做成一支工具，也不要在第一個任務通過驗收前加入第二個任務。",
+  "why": "一次開放很多功能，出錯時很難知道是哪裡有問題。先把一件事做到能驗收，再加下一件，也比較省時間。",
+  "evidence": {
+    "summary": "Anthropic 的工具設計文章建議先做少數幾支、對準影響大的工作流程，再視需要擴充，並提醒功能重疊的工具會讓 AI 分心。文章沒有給出適合的工具數量。",
+    "limits": "這是平台廠商的實務建議，不是對照實驗。LS-Labs 沒有測過「先做一件」和「一次做多件」的成效差別。",
+    "strength": "external",
+    "date": "2026-12-26",
+    "status": "published",
+    "sources": [
+      {
+        "label": "Anthropic：Writing tools for agents",
+        "url": "https://www.anthropic.com/engineering/writing-tools-for-agents"
+      }
+    ]
+  },
+  "check": "tasks.first-single",
+  "added": "2026-12-26",
+  "revised": null,
+  "state": "active"
+}

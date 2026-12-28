@@ -1,0 +1,81 @@
+[
+  {
+    "run": "R1",
+    "expected": {
+      "sku": "blue-M",
+      "quantity": 1,
+      "maxMinor": 900,
+      "currency": "TWD",
+      "paid": true
+    },
+    "before": [],
+    "after": [
+      {
+        "id": "O-1",
+        "run": "R1",
+        "sku": "blue-M",
+        "currency": "TWD",
+        "totalMinor": 850,
+        "quantity": 1,
+        "paid": true
+      }
+    ],
+    "id": "correct"
+  },
+  {
+    "run": "R1",
+    "expected": {
+      "sku": "blue-M",
+      "quantity": 1,
+      "maxMinor": 900,
+      "currency": "TWD",
+      "paid": true
+    },
+    "before": [],
+    "after": [
+      {
+        "id": "O-1",
+        "run": "R1",
+        "sku": "blue-M",
+        "currency": "TWD",
+        "totalMinor": 850,
+        "quantity": 1,
+        "paid": true
+      },
+      {
+        "id": "O-2",
+        "run": "R1",
+        "sku": "blue-M",
+        "currency": "TWD",
+        "totalMinor": 850,
+        "quantity": 1,
+        "paid": true
+      }
+    ],
+    "id": "duplicate"
+  },
+  {
+    "run": "R1",
+    "expected": {
+      "sku": "blue-M",
+      "quantity": 1,
+      "maxMinor": 900,
+      "currency": "TWD",
+      "paid": true
+    },
+    "before": [],
+    "after": [
+      {
+        "id": "O-1",
+        "run": "R1",
+        "sku": "blue-M",
+        "currency": "TWD",
+        "totalMinor": 850,
+        "quantity": 1,
+        "paid": true
+      }
+    ],
+    "id": "pending",
+    "settled": false
+  }
+]

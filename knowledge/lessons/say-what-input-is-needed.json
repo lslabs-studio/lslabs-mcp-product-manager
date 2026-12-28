@@ -1,0 +1,27 @@
+{
+  "id": "say-what-input-is-needed",
+  "kind": "finding",
+  "stage": [
+    "design"
+  ],
+  "title": "說明裡直接寫這支工具要哪些資料",
+  "rule": "每支工具的 name 用「動作加對象」，description 第一句寫清楚需要哪些輸入、會得到什麼，例如「依餐廳名稱、用餐日期與人數查詢可訂位的時段」。每個參數都要有說明，日期與數量要寫格式和單位。不要用 service_a 這類代號，也不要只把同一句話換個說法。寫進去的能力必須是後端真的做得到的。",
+  "why": "AI 是看名字和說明決定要用哪支工具。寫清楚要準備什麼，它比較容易選到。",
+  "evidence": {
+    "summary": "Gemini 3.1 Flash-Lite，三支功能相同的合成工具，8 道適用題，每種寫法 96 次。字數相同時，寫明輸入條件的工具被先選的次數由 41/96 增至 71/96。另一批實驗的基準為 32/96，只改成動作式名稱為 96/96，只補參數說明為 61/96。",
+    "limits": "單一模型、繁中合成題，只看第一個提出的呼叫，沒有真的執行。改名稱與改說明是不同批次，不能互相比大小。換模型、換題目不一定重現。",
+    "strength": "single-model",
+    "date": "2026-11-05",
+    "status": "published",
+    "sources": [
+      {
+        "label": "LS-Labs TSO-01 工具描述",
+        "url": "https://lslabs.tw/benchmarks/tool-selection/"
+      }
+    ]
+  },
+  "check": "design.tool-fields",
+  "added": "2026-12-26",
+  "revised": "2026-12-26",
+  "state": "active"
+}

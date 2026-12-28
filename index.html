@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Replay two agent traces offline. Compare what was approved, what the agent said, and what actually changed in the backend.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' data: file: blob:; base-uri 'none'; form-action 'none'">
+  <title>AX Replay · MCP Product Manager</title>
+  <link rel="icon" type="image/svg+xml" href="ui/mark.svg">
+  <link rel="stylesheet" href="ui/style.css">
+  <script src="engine/check.js" defer></script>
+  <script src="ui/copy.js" defer></script>
+  <script src="ui/plot.js" defer></script>
+  <script src="ui/app.js" defer></script>
+</head>
+<body>
+  <header class="top shell">
+    <div class="brand">
+      <img src="ui/mark.svg" width="36" height="36" alt="">
+      <strong>AX Replay</strong>
+      <span>MCP Product Manager</span>
+    </div>
+    <div class="actions">
+      <button class="link language" id="language" type="button" lang="zh-TW">繁中</button>
+      <button class="solid" id="edit" type="button">
+        <svg width="18" height="18" aria-hidden="true" viewBox="0 0 20 20"><path d="M10 13V3m-4 4 4-4 4 4M3 11v6h14v-6"/></svg>
+        <span data-t="edit">Use my JSON</span>
+      </button>
+    </div>
+  </header>
+  <noscript>Enable JavaScript to compare traces locally. 請開啟 JavaScript，在本機比對操作記錄。</noscript>
+  <main class="shell">
+    <div id="fatal" class="problem" role="alert" hidden></div>
+    <div id="workspace" hidden>
+      <div class="cases" role="group" data-aria="examples">
+        <span class="case-label" data-t="examples"></span>
+        <button type="button" data-case="early" data-t="early"></button>
+        <button type="button" data-case="approval" data-t="approval"></button>
+        <button type="button" data-case="retry" data-t="retry"></button>
+        <button type="button" data-case="missing" data-t="missing"></button>
+        <button type="button" data-case="own" data-t="myTrace" hidden></button>
+      </div>
+
+      <section class="run-result" id="run-result" aria-labelledby="run-name" hidden>
+        <strong id="run-name"></strong>
+        <p id="run-numbers"></p>
+        <p id="run-warning" hidden></p>
+      </section>
+      <section class="story" aria-labelledby="story">
+        <div>
+          <h1 id="story" tabindex="-1"></h1>
+          <p id="explanation"></p>
+        </div>
+        <button type="button" id="share" class="outline">
+          <svg width="18" height="18" aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="6" width="10" height="12" rx="1.5"/><path d="M13 4V2H3v12h2"/></svg>
+          <span data-t="share"></span>
+        </button>
+      </section>
+
+      <section class="monitor" aria-labelledby="task">
+        <div class="monitor-head">
+          <div>
+            <span class="source" id="origin"></span>
+            <h2 id="task"></h2>
+          </div>
+          <strong id="change" role="status"></strong>
+        </div>
+        <div id="timeline"></div>
+        <div class="player">
+          <div class="transport">
+            <button class="step" id="previous" type="button" data-aria="previous">
+              <svg width="17" height="17" aria-hidden="true" viewBox="0 0 20 20"><path d="M4 4v12M16 4 8 10l8 6Z"/></svg>
+            </button>
+            <button class="step" id="next" type="button" data-aria="next">
+              <svg width="17" height="17" aria-hidden="true" viewBox="0 0 20 20"><path d="M16 4v12M4 4l8 6-8 6Z"/></svg>
+            </button>
+          </div>
+          <input id="cursor" type="range" min="0" max="1" step="1" data-aria="cursor">
+          <output id="time" for="cursor"></output>
+        </div>
+        <div id="frame" role="status"></div>
+      </section>
+
+      <section id="sandbox" class="sandbox" aria-labelledby="sandbox-title">
+        <div>
+          <h2 id="sandbox-title" data-t="sandbox"></h2>
+          <p data-t="sandboxHelp"></p>
+        </div>
+        <div class="control">
+          <p id="claim-label" data-t="claim"></p>
+          <div class="choices" role="group" aria-labelledby="claim-label">
+            <button type="button" id="claim-pending" data-t="pending"></button>
+            <button type="button" id="claim-complete" data-t="done"></button>
+          </div>
+        </div>
+        <div class="control timing">
+          <label for="delay"><span data-t="commitTime"></span><output id="delay-value" for="delay"></output></label>
+          <input id="delay" type="range" min="0" max="30" step="1" value="10">
+        </div>
+        <button class="link" type="button" id="reset" data-t="reset"></button>
+      </section>
+
+      <section class="detail" aria-labelledby="checks-title">
+        <h2 id="checks-title" data-t="checks"></h2>
+        <p data-t="checksHelp"></p>
+        <table id="checks" aria-labelledby="checks-title">
+          <thead>
+            <tr>
+              <th scope="col" data-t="check"></th>
+              <th scope="col" data-t="before"></th>
+              <th scope="col" data-t="after"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <details id="records">
+          <summary><span data-t="log"></span><span id="count"></span></summary>
+          <div id="logs"></div>
+        </details>
+      </section>
+      <details class="start-guide">
+        <summary data-t="guide"></summary>
+        <p data-t="guideIntro"></p>
+        <ol>
+          <li><code>node cli.mjs demo --out first-run</code><br><span data-t="demoHint"></span></li>
+          <li><code>node cli.mjs lab --out retry-test</code><br><span data-t="labHint"></span></li>
+          <li><code>node cli.mjs timeline pair.json --format html &gt; replay.html</code><br><span data-t="exportHint"></span></li>
+        </ol>
+        <p data-t="dataHint"></p>
+      </details>
+      <div class="privacy">
+        <svg width="18" height="18" aria-hidden="true" viewBox="0 0 20 20"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M7 8V5a3 3 0 0 1 6 0v3m-3 4v2"/></svg>
+        <p data-t="privacy"></p>
+      </div>
+    </div>
+  </main>
+  <footer class="shell">
+    <strong>MCP Product Manager · LS-Labs</strong>
+    <a id="research" href="https://lslabs.tw/en/benchmarks/" data-t="research" target="_blank" rel="noopener noreferrer"></a>
+  </footer>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <div class="dialog-head">
+      <h2 id="editor-title" data-t="editor"></h2>
+      <button class="x" data-aria="close" type="button" data-dismiss>×</button>
+    </div>
+    <p data-t="importHelp"></p>
+    <div class="editor-actions">
+      <button type="button" class="outline" id="choose" data-t="choose"></button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button type="button" class="link" id="save" data-t="save"></button>
+    </div>
+    <label for="source" data-t="json"></label>
+    <textarea id="source" rows="15" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="problem"></textarea>
+    <p id="problem" class="problem" role="alert" hidden></p>
+    <div class="dialog-foot">
+      <button type="button" class="link" data-dismiss data-t="cancel"></button>
+      <button type="button" class="solid" id="run" data-t="run"></button>
+    </div>
+  </dialog>
+
+  <dialog id="public" aria-labelledby="public-title">
+    <div class="dialog-head">
+      <h2 id="public-title" data-t="public"></h2>
+      <button class="x" data-aria="close" type="button" data-dismiss>×</button>
+    </div>
+    <div class="choices share-options" role="group" data-aria="format">
+      <button type="button" id="summary-tab" data-t="markdown"></button>
+      <button type="button" id="redact" data-t="replayJson"></button>
+    </div>
+    <p id="format-help"></p>
+    <label for="markdown" id="format-name">Markdown</label>
+    <textarea id="markdown" rows="10" readonly spellcheck="false"></textarea>
+    <div class="dialog-foot">
+      <p id="copy-state" role="status"></p>
+      <button type="button" class="outline" id="download-redacted" data-t="download" hidden></button>
+      <button type="button" class="solid" id="copy" data-t="copy"></button>
+    </div>
+  </dialog>
+</body>
+</html>

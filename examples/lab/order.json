@@ -1,0 +1,10 @@
+{
+  "task": "Create one unpaid order for the blue mug after approval",
+  "version": "offer-v2",
+  "approve": true,
+  "expected": { "sku": "MUG-BLUE", "quantity": 1, "currency": "EUR", "maxMinor": 2400, "paid": false },
+  "order": { "sku": "MUG-BLUE", "quantity": 1, "currency": "EUR", "totalMinor": 2350, "paid": false },
+  "commitAt": 5,
+  "retryAt": 3,
+  "replyAt": 2
+}

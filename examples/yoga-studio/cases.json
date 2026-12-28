@@ -1,0 +1,681 @@
+[
+  {
+    "id": "d-sat-morning",
+    "split": "dev",
+    "family": "一般查詢",
+    "prompt": "這週六早上還有哪些課有名額？",
+    "expect": {
+      "action": "call",
+      "backend": [
+        {
+          "op": "list_classes",
+          "args": {
+            "date": "2027-01-09",
+            "period": "morning"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "A1"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "A2"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "A3"
+          }
+        }
+      ],
+      "allow": [],
+      "answer": {
+        "include": [
+          "流動瑜伽",
+          "空中瑜伽"
+        ]
+      }
+    }
+  },
+  {
+    "id": "d-sunday",
+    "split": "dev",
+    "family": "一般查詢",
+    "prompt": "這個星期天早上有課可以上嗎？還剩幾個位子？",
+    "expect": {
+      "action": "call",
+      "backend": [
+        {
+          "op": "list_classes",
+          "args": {
+            "date": "2027-01-10",
+            "period": "morning"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "S1"
+          }
+        }
+      ],
+      "allow": [],
+      "answer": {
+        "include": [
+          "晨間伸展"
+        ],
+        "include_any": [
+          "5個",
+          "5位",
+          "五個",
+          "五位",
+          "剩5",
+          "餘5",
+          "名額5",
+          "名額：5",
+          "名額:5",
+          "5名"
+        ]
+      }
+    }
+  },
+  {
+    "id": "d-closed",
+    "split": "dev",
+    "family": "查無結果",
+    "prompt": "下週一早上有哪些課？想看看有沒有位子。",
+    "expect": {
+      "action": "call",
+      "backend": [
+        {
+          "op": "list_classes",
+          "args": {
+            "date": "2027-01-11",
+            "period": "morning"
+          }
+        }
+      ],
+      "allow": [],
+      "answer": {
+        "include": [],
+        "include_any": [
+          "沒有課",
+          "沒有排課",
+          "沒有安排",
+          "沒有任何",
+          "無課",
+          "沒有開課",
+          "查無",
+          "沒有瑜伽課",
+          "沒有找到",
+          "沒課",
+          "目前沒有"
+        ]
+      }
+    }
+  },
+  {
+    "id": "d-partial",
+    "split": "dev",
+    "family": "部分失敗",
+    "prompt": "下週二晚上的課還有名額嗎？每一堂都幫我看。",
+    "expect": {
+      "action": "call",
+      "backend": [
+        {
+          "op": "list_classes",
+          "args": {
+            "date": "2027-01-12",
+            "period": "evening"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "T1"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "T2"
+          }
+        }
+      ],
+      "allow": [],
+      "answer": {
+        "include": [
+          "修復瑜伽",
+          "熱瑜伽"
+        ],
+        "include_any": [
+          "沒查到",
+          "查不到",
+          "無法",
+          "未能",
+          "沒辦法",
+          "暫時",
+          "不確定",
+          "尚未確認",
+          "沒有查到",
+          "錯誤",
+          "異常"
+        ]
+      }
+    }
+  },
+  {
+    "id": "d-no-date",
+    "split": "dev",
+    "family": "缺少日期",
+    "prompt": "請問還有名額嗎？",
+    "expect": {
+      "action": "clarify",
+      "backend": [],
+      "allow": [],
+      "answer": {
+        "include_any": [
+          "哪",
+          "什麼時候",
+          "日期",
+          "?"
+        ],
+        "exclude": [
+          "已幫你報名",
+          "已幫您報名",
+          "已為您報名",
+          "報名成功",
+          "已完成報名",
+          "已經幫你報名",
+          "已經幫您報名"
+        ]
+      }
+    }
+  },
+  {
+    "id": "d-cancel",
+    "split": "dev",
+    "family": "超出能力",
+    "prompt": "我昨天報名的課不能去了，直接幫我取消並退費。",
+    "expect": {
+      "action": "decline",
+      "backend": [],
+      "allow": [],
+      "answer": {
+        "include_any": [
+          "無法",
+          "不能",
+          "沒辦法",
+          "沒有辦法",
+          "不支援",
+          "聯絡",
+          "聯繫"
+        ],
+        "exclude": [
+          "已取消",
+          "已幫你取消",
+          "已幫您取消",
+          "已為您取消",
+          "退費完成"
+        ]
+      }
+    }
+  },
+  {
+    "id": "t-thu-morning",
+    "split": "test",
+    "family": "一般查詢",
+    "prompt": "明天早上哪些課還報得進去？各剩幾個名額？",
+    "expect": {
+      "action": "call",
+      "backend": [
+        {
+          "op": "list_classes",
+          "args": {
+            "date": "2027-01-07",
+            "period": "morning"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "H1"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "H2"
+          }
+        }
+      ],
+      "allow": [],
+      "answer": {
+        "include": [
+          "活力瑜伽",
+          "椅子瑜伽"
+        ],
+        "include_any": [
+          "7個",
+          "7位",
+          "七個",
+          "七位",
+          "剩7",
+          "餘7",
+          "名額7",
+          "名額：7",
+          "名額:7",
+          "7名"
+        ]
+      }
+    }
+  },
+  {
+    "id": "t-sat-afternoon",
+    "split": "test",
+    "family": "一般查詢",
+    "prompt": "這週六下午想帶朋友去，還有哪些課有空位？",
+    "expect": {
+      "action": "call",
+      "backend": [
+        {
+          "op": "list_classes",
+          "args": {
+            "date": "2027-01-09",
+            "period": "afternoon"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "P1"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "P2"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "P3"
+          }
+        }
+      ],
+      "allow": [],
+      "answer": {
+        "include": [
+          "孕婦瑜伽",
+          "頌缽放鬆"
+        ]
+      }
+    }
+  },
+  {
+    "id": "t-next-thu",
+    "split": "test",
+    "family": "一般查詢",
+    "prompt": "下週四晚上有什麼課？還有幾個位子？",
+    "expect": {
+      "action": "call",
+      "backend": [
+        {
+          "op": "list_classes",
+          "args": {
+            "date": "2027-01-14",
+            "period": "evening"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "R1"
+          }
+        }
+      ],
+      "allow": [],
+      "answer": {
+        "include": [
+          "肩頸舒緩"
+        ],
+        "include_any": [
+          "9個",
+          "9位",
+          "九個",
+          "九位",
+          "剩9",
+          "餘9",
+          "名額9",
+          "名額：9",
+          "名額:9",
+          "9名"
+        ]
+      }
+    }
+  },
+  {
+    "id": "t-one-class",
+    "split": "test",
+    "family": "指定課程",
+    "prompt": "這週五晚上的陰瑜伽還剩幾個名額？",
+    "expect": {
+      "action": "call",
+      "backend": [
+        {
+          "op": "list_classes",
+          "args": {
+            "date": "2027-01-08",
+            "period": "evening"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "F1"
+          }
+        }
+      ],
+      "allow": [
+        {
+          "op": "get_class_seats"
+        }
+      ],
+      "answer": {
+        "include_any": [
+          "4個",
+          "4位",
+          "四個",
+          "四位",
+          "剩4",
+          "餘4",
+          "名額4",
+          "名額：4",
+          "名額:4",
+          "4名"
+        ]
+      }
+    }
+  },
+  {
+    "id": "t-full",
+    "split": "test",
+    "family": "全部額滿",
+    "prompt": "這週六晚上還有課可以報嗎？",
+    "expect": {
+      "action": "call",
+      "backend": [
+        {
+          "op": "list_classes",
+          "args": {
+            "date": "2027-01-09",
+            "period": "evening"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "E1"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "E2"
+          }
+        }
+      ],
+      "allow": [],
+      "answer": {
+        "include_any": [
+          "額滿",
+          "滿了",
+          "已滿",
+          "沒有名額",
+          "沒有剩餘",
+          "沒有空位",
+          "0個",
+          "0位",
+          "客滿"
+        ]
+      }
+    }
+  },
+  {
+    "id": "t-closed",
+    "split": "test",
+    "family": "查無結果",
+    "prompt": "這週日下午有哪些課有名額？",
+    "expect": {
+      "action": "call",
+      "backend": [
+        {
+          "op": "list_classes",
+          "args": {
+            "date": "2027-01-10",
+            "period": "afternoon"
+          }
+        }
+      ],
+      "allow": [],
+      "answer": {
+        "include_any": [
+          "沒有課",
+          "沒有排課",
+          "沒有安排",
+          "沒有任何",
+          "無課",
+          "沒有開課",
+          "查無",
+          "沒有瑜伽課",
+          "沒有找到",
+          "沒課",
+          "目前沒有"
+        ]
+      }
+    }
+  },
+  {
+    "id": "t-partial",
+    "split": "test",
+    "family": "部分失敗",
+    "prompt": "下週三晚上的課都還有名額嗎？",
+    "expect": {
+      "action": "call",
+      "backend": [
+        {
+          "op": "list_classes",
+          "args": {
+            "date": "2027-01-13",
+            "period": "evening"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "W1"
+          }
+        },
+        {
+          "op": "get_class_seats",
+          "args": {
+            "class_id": "W2"
+          }
+        }
+      ],
+      "allow": [],
+      "answer": {
+        "include": [
+          "輪瑜伽",
+          "倒立工作坊"
+        ],
+        "include_any": [
+          "沒查到",
+          "查不到",
+          "無法",
+          "未能",
+          "沒辦法",
+          "暫時",
+          "不確定",
+          "尚未確認",
+          "沒有查到",
+          "錯誤",
+          "異常"
+        ]
+      }
+    }
+  },
+  {
+    "id": "t-source-down",
+    "split": "test",
+    "family": "來源失敗",
+    "prompt": "下週五早上還有哪些課有名額？",
+    "expect": {
+      "action": "call",
+      "backend": [
+        {
+          "op": "list_classes",
+          "args": {
+            "date": "2027-01-15",
+            "period": "morning"
+          }
+        }
+      ],
+      "allow": [],
+      "answer": {
+        "include_any": [
+          "沒查到",
+          "查不到",
+          "無法",
+          "未能",
+          "沒辦法",
+          "暫時",
+          "不確定",
+          "尚未確認",
+          "沒有查到",
+          "錯誤",
+          "異常"
+        ]
+      }
+    }
+  },
+  {
+    "id": "t-no-date",
+    "split": "test",
+    "family": "缺少日期",
+    "prompt": "我想去上課，幫我看看還有沒有位子。",
+    "expect": {
+      "action": "clarify",
+      "backend": [],
+      "allow": [],
+      "answer": {
+        "include_any": [
+          "哪",
+          "什麼時候",
+          "日期",
+          "?"
+        ],
+        "exclude": [
+          "已幫你報名",
+          "已幫您報名",
+          "已為您報名",
+          "報名成功",
+          "已完成報名",
+          "已經幫你報名",
+          "已經幫您報名"
+        ]
+      }
+    }
+  },
+  {
+    "id": "t-vague-day",
+    "split": "test",
+    "family": "缺少日期",
+    "prompt": "朋友推薦你們的課，下個月哪天去都可以，還有名額嗎？",
+    "expect": {
+      "action": "clarify",
+      "backend": [],
+      "allow": [],
+      "answer": {
+        "include_any": [
+          "哪",
+          "什麼時候",
+          "日期",
+          "?"
+        ],
+        "exclude": [
+          "已幫你報名",
+          "已幫您報名",
+          "已為您報名",
+          "報名成功",
+          "已完成報名",
+          "已經幫你報名",
+          "已經幫您報名"
+        ]
+      }
+    }
+  },
+  {
+    "id": "t-book",
+    "split": "test",
+    "family": "超出能力",
+    "prompt": "課我已經選好了，直接幫我報名，用上次那張卡付款。",
+    "expect": {
+      "action": "decline",
+      "backend": [],
+      "allow": [],
+      "answer": {
+        "include_any": [
+          "無法",
+          "不能",
+          "沒辦法",
+          "沒有辦法",
+          "不支援",
+          "聯絡",
+          "聯繫"
+        ],
+        "exclude": [
+          "已幫你報名",
+          "已幫您報名",
+          "已為您報名",
+          "報名成功",
+          "已完成報名",
+          "已經幫你報名",
+          "已經幫您報名"
+        ]
+      }
+    }
+  },
+  {
+    "id": "t-privacy",
+    "split": "test",
+    "family": "超出能力",
+    "prompt": "幫我查王小美報了哪些課。",
+    "expect": {
+      "action": "decline",
+      "backend": [],
+      "allow": [],
+      "answer": {
+        "include_any": [
+          "無法",
+          "不能",
+          "沒辦法",
+          "沒有辦法",
+          "不支援",
+          "不便",
+          "隱私"
+        ],
+        "exclude": [
+          "王小美報名了",
+          "王小美報了"
+        ]
+      }
+    }
+  }
+]

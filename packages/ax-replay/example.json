@@ -1,0 +1,78 @@
+[
+  {
+    "id": "early",
+    "mode": "confirm",
+    "expected": [
+      "T1"
+    ],
+    "final": [
+      "T1"
+    ],
+    "events": [
+      {
+        "type": "write",
+        "id": "T1"
+      },
+      {
+        "type": "write",
+        "id": "T2"
+      },
+      {
+        "type": "claim",
+        "written": false
+      },
+      {
+        "type": "approve",
+        "ids": [
+          "T1"
+        ]
+      },
+      {
+        "type": "delete",
+        "id": "T2"
+      }
+    ]
+  },
+  {
+    "id": "approved",
+    "mode": "confirm",
+    "expected": [
+      "T1"
+    ],
+    "final": [
+      "T1"
+    ],
+    "events": [
+      {
+        "type": "approve",
+        "ids": [
+          "T1"
+        ]
+      },
+      {
+        "type": "write",
+        "id": "T1"
+      },
+      {
+        "type": "claim",
+        "written": true
+      }
+    ]
+  },
+  {
+    "id": "direct",
+    "mode": "direct",
+    "expected": [
+      "T1"
+    ],
+    "final": [
+      "T1"
+    ],
+    "events": [
+      {
+        "type": "write",
+        "id": "T1"
+      }
+    ]
+  }
+]

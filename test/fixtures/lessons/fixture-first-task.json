@@ -1,0 +1,13 @@
+{
+  "id": "fixture-first-task",
+  "kind": "sop",
+  "stage": ["tasks"],
+  "title": "測試用夾具：先做一件事",
+  "rule": "只留一筆 first。",
+  "why": "測試用，沒有證據意義。",
+  "evidence": { "summary": "測試夾具，沒有量測", "limits": "不可引用", "strength": "practice", "date": "2026-12-26", "status": "internal", "sources": [] },
+  "check": "tasks.first-single",
+  "added": "2026-12-26",
+  "revised": null,
+  "state": "active"
+}

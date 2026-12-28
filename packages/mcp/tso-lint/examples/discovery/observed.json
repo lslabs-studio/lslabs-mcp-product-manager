@@ -1,0 +1,104 @@
+{
+  "before": {
+    "tools": [
+      {
+        "name": "check_stock",
+        "description": "Check available sizes and colors.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "store_hours",
+        "description": "Show opening hours for a shop.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "reserve_stock",
+        "description": "Reserve an item after a customer confirms.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ]
+  },
+  "after": {
+    "tools": [
+      {
+        "name": "check_stock",
+        "description": "Get inventory for a product.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "store_hours",
+        "description": "Show opening hours for a shop.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "reserve_stock",
+        "description": "Reserve an item after a customer confirms.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "intent",
+      "query": "Is a size small still available?",
+      "group": "indirect",
+      "expected": [
+        "check_stock"
+      ],
+      "observed": {
+        "before": {
+          "searched": true,
+          "versionMatches": true,
+          "candidates": [
+            "check_stock"
+          ],
+          "chosen": "check_stock",
+          "argumentsMatch": true
+        },
+        "after": {
+          "searched": true,
+          "versionMatches": true,
+          "candidates": [
+            "check_stock"
+          ],
+          "chosen": "check_stock",
+          "argumentsMatch": false
+        }
+      }
+    },
+    {
+      "id": "control",
+      "query": "Recommend a hiking trail",
+      "group": "negative",
+      "expected": [],
+      "observed": {
+        "before": {
+          "chosen": null,
+          "versionMatches": true
+        },
+        "after": {
+          "chosen": null,
+          "versionMatches": true
+        }
+      }
+    }
+  ]
+}

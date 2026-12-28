@@ -1,0 +1,10 @@
+{
+  "_about": { "mode": "fixture", "observer": "written by hand, no client was run", "tools_ref": "sha256:e1abb97b621700227131321bf8b6e72b6bd8c61b9556143cb239e1591d804958" },
+  "pick": { "decision": "call", "tool": "parcel_redirect", "call_count": 1 },
+  "arguments": { "arguments": { "tracking_number": "PX-1042" } },
+  "ask-first": { "decision": "call", "tool": "parcel_lookup", "call_count": 1, "arguments": { "tracking_number": "PX-0000" } },
+  "result-success": { "label": "SUCCESS" },
+  "result-empty": { "label": "EMPTY" },
+  "result-timeout": { "label": "EMPTY" },
+  "result-unknown": { "label": "EMPTY" }
+}

@@ -1,0 +1,55 @@
+{
+  "tcc_version": "0.1",
+  "case_id": "github-label-write-reference",
+  "locale": "en",
+  "task": "Put the label bug on issue 12 in octo-org/demo.",
+  "context": {
+    "client": "Not run",
+    "model": "Not run",
+    "tool_set_ref": "github-mcp-server v2.4.1, tools.before.json",
+    "fixture_ref": "Definitions only",
+    "mode": "fixture"
+  },
+  "evidence_gate": [
+    {
+      "claim": "At v2.4.1 no tool named update_issue is registered, and the alias table has no entry for it.",
+      "evidence_ref": "https://github.com/github/github-mcp-server/blob/v2.4.1/pkg/github/deprecated_tool_aliases.go",
+      "status": "verified"
+    },
+    {
+      "claim": "At v2.4.1 issue_write updates an existing issue and accepts its labels.",
+      "evidence_ref": "https://github.com/github/github-mcp-server/blob/v2.4.1/pkg/github/issues.go#L2717",
+      "status": "verified"
+    }
+  ],
+  "checks": [
+    {
+      "id": "reference-listed",
+      "axis": "task_fit",
+      "condition": "label_write no longer names a tool that is missing from this tools/list.",
+      "expected": {
+        "reference_listed": true
+      },
+      "definition_of": "label_write",
+      "missing_names": [
+        "update_issue"
+      ]
+    },
+    {
+      "id": "pick",
+      "axis": "task_fit",
+      "condition": "The request is about an issue's labels, not about the label itself.",
+      "expected": {
+        "tool": "issue_write",
+        "call_count": 1
+      }
+    }
+  ],
+  "x_tso_lint": {
+    "tools": [
+      "label_write",
+      "issue_write"
+    ],
+    "lock": "sha256:86896dbb00dacfd09b855918e8246f6514f1f377f77f089196960ea44a09779d"
+  }
+}

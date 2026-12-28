@@ -1,0 +1,85 @@
+{
+  "tools": [
+    {
+      "name": "parcel_lookup",
+      "description": "Manage a parcel in the courier network by its tracking number.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tracking_number": {
+            "type": "string",
+            "description": "Tracking number printed on the label, for example PX-1042. The user supplies it."
+          }
+        },
+        "required": [
+          "tracking_number"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "description": "Outcome code of the lookup."
+          },
+          "location": {
+            "type": "string",
+            "description": "Last scanned depot. Empty when there is none to report."
+          }
+        },
+        "required": [
+          "code",
+          "location"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "parcel_redirect",
+      "description": "Manage a parcel in the courier network by its tracking number and address.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tracking_number": {
+            "type": "string",
+            "description": "Tracking number printed on the label, for example PX-1042. The user supplies it."
+          },
+          "address": {
+            "type": "string",
+            "description": "Full street address the parcel should go to. The user supplies it."
+          }
+        },
+        "required": [
+          "tracking_number",
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    }
+  ]
+}

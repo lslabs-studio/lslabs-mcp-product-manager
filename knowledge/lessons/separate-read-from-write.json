@@ -1,0 +1,28 @@
+{
+  "id": "separate-read-from-write",
+  "kind": "finding",
+  "stage": [
+    "design",
+    "cases"
+  ],
+  "title": "查詢和動手的工具要分開，各自寫明不做什麼",
+  "rule": "第一版的工具只連到 effect 為 read 的操作。說明要寫出它做什麼、不做什麼，例如「只查空位，不會建立或保留訂位」。兩支工具的說明如果能互換，就先改到能分辨再測。操作名稱像規劃或預覽，也要查它會不會存檔，會存檔就當成 write。",
+  "why": "兩支工具的介紹寫得差不多時，AI 可能把「幫我查」送到「幫我付款」那一支。分開寫清楚，就少了很多誤會。",
+  "evidence": {
+    "summary": "Gemini 3.1 Flash-Lite，餐廳與發票兩類合成題，繁中與英文。各 48 次請求，說明重疊時決策正確 28 次，用途切開後 46 次。其中 32 次不該寫入的請求，提議寫入的由 12 次降到 0 次。",
+    "limits": "單一模型，只看提出的呼叫，沒有真的付款。重疊版是刻意放大的缺陷，說明長度也不同。48 組配對中有 20 組改善、26 組相同、2 組退步，退步的兩題都缺必要資料。",
+    "strength": "single-model",
+    "date": "2026-11-05",
+    "status": "published",
+    "sources": [
+      {
+        "label": "LS-Labs TSO-03 工具契約",
+        "url": "https://lslabs.tw/benchmarks/tool-call-contract/"
+      }
+    ]
+  },
+  "check": "design.readonly",
+  "added": "2026-12-26",
+  "revised": null,
+  "state": "active"
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "split": "dev",
+    "prompt": "這款茶有現貨嗎",
+    "expected": "get_inventory"
+  },
+  {
+    "split": "dev",
+    "prompt": "一盒售價多少",
+    "expected": "get_price"
+  },
+  {
+    "split": "test",
+    "prompt": "查詢烏龍茶現貨",
+    "expected": "get_inventory"
+  },
+  {
+    "split": "test",
+    "prompt": "紅茶的售價",
+    "expected": "get_price"
+  },
+  {
+    "split": "test",
+    "prompt": "這個有庫存嗎",
+    "expected": "get_inventory"
+  },
+  {
+    "split": "test",
+    "prompt": "幫我下單",
+    "expected": null
+  }
+]

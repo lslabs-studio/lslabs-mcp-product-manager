@@ -1,0 +1,32 @@
+{
+  "id": "use-customer-words",
+  "kind": "finding",
+  "stage": [
+    "design",
+    "trial"
+  ],
+  "title": "用客人會說的字寫說明，不要寫口號",
+  "rule": "從任務清單裡抄出客人會用的動作和對象，放進工具說明，例如同時寫「換算」和「換多少」。不要寫「提供卓越體驗」這類口號。工具沒被用到時，先分清楚是搜尋時沒出現，還是出現了卻沒被選，再決定改哪裡。客戶來自不同語言時，把那些語言的常用詞也列入測試。",
+  "why": "有些 AI 會先用關鍵字找工具，再從找到的裡面挑。你的說明沒有客人會講的字，就可能根本沒被看到。",
+  "evidence": {
+    "summary": "60 支合成工具、12 道題的本機關鍵字搜尋。口號式說明有 2/12 題進前五名，改成任務式說明為 5/12。沿用同一批 12 題，仍有 7 題沒進前五。進前五的 5 題，Claude Opus 5.6 與 GPT-6 Luna 都選對。",
+    "limits": "只有 12 道合成題，搜尋方式是兩字一組的關鍵字比對，不代表任何平台的搜尋。題目對兩個模型都太容易，不能說進了清單就一定會被選。2/12 與 5/12 是 2026-11-05 的檢索結果，2026-12-26 沿用同一批題目加測模型選擇。把客人的常用詞補進說明後的效果沒有實測。",
+    "strength": "synthetic",
+    "date": "2026-12-26",
+    "status": "published",
+    "sources": [
+      {
+        "label": "LS-Labs TSO-02 工具檢索",
+        "url": "https://lslabs.tw/benchmarks/tool-retrieval/"
+      },
+      {
+        "label": "LS-Labs TSO-07 入圍與首選",
+        "url": "https://lslabs.tw/benchmarks/recall-vs-selection/"
+      }
+    ]
+  },
+  "check": null,
+  "added": "2026-12-26",
+  "revised": "2026-12-26",
+  "state": "active"
+}

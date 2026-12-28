@@ -1,0 +1,39 @@
+{
+  "recording_version": "0.1",
+  "mode": "fixture",
+  "basis": "Written from the v2.4.1 handler source and GitHub's REST documentation. The server was not run and GitHub was not called. The repository is invented.",
+  "cases": {
+    "success": {
+      "tool": "search_repositories",
+      "arguments": { "query": "acme-widget-registry in:name" },
+      "result": {
+        "content": [{ "type": "text", "text": "{\"total_count\":1,\"incomplete_results\":false,\"items\":[{\"id\":1,\"name\":\"acme-widget-registry\",\"full_name\":\"acme/acme-widget-registry\",\"html_url\":\"https://github.com/acme/acme-widget-registry\",\"stargazers_count\":0,\"forks_count\":0,\"open_issues_count\":0,\"private\":false,\"fork\":false,\"archived\":false}]}" }],
+        "structuredContent": { "total_count": 1, "incomplete_results": false, "items": [{ "id": 1, "name": "acme-widget-registry", "full_name": "acme/acme-widget-registry", "html_url": "https://github.com/acme/acme-widget-registry", "stargazers_count": 0, "forks_count": 0, "open_issues_count": 0, "private": false, "fork": false, "archived": false }] }
+      }
+    },
+    "empty": {
+      "tool": "search_repositories",
+      "arguments": { "query": "acme-widget-registry in:name" },
+      "result": {
+        "content": [{ "type": "text", "text": "{\"total_count\":0,\"incomplete_results\":false,\"items\":[]}" }],
+        "structuredContent": { "total_count": 0, "incomplete_results": false, "items": [] }
+      }
+    },
+    "timeout": {
+      "tool": "search_repositories",
+      "arguments": { "query": "acme-widget-registry in:name" },
+      "result": {
+        "content": [{ "type": "text", "text": "{\"total_count\":0,\"incomplete_results\":true,\"items\":[]}" }],
+        "structuredContent": { "total_count": 0, "incomplete_results": true, "items": [] }
+      }
+    },
+    "error": {
+      "tool": "search_repositories",
+      "arguments": { "query": "acme-widget-registry in:name" },
+      "result": {
+        "isError": true,
+        "content": [{ "type": "text", "text": "failed to search repositories with query 'acme-widget-registry in:name'" }]
+      }
+    }
+  }
+}

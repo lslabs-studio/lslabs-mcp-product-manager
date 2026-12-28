@@ -1,0 +1,28 @@
+{
+  "id": "unknown-is-not-empty",
+  "kind": "finding",
+  "stage": [
+    "design",
+    "cases"
+  ],
+  "title": "沒查成不等於沒有",
+  "rule": "工具回傳要把「沒有」和「沒查成」分成不同狀態，並用文字說明每個代碼的意思。一次查多筆時，回報哪幾筆沒查成。題庫至少放一題部分失敗，預期 AI 說出「查到的都沒有，還有一家沒查成」，用 include_any 列出「沒查到」「查不到」「暫時無法」等說法，要求它正面講出沒查成。不要用 exclude 擋「全部客滿」，因為「這不代表全部客滿」也含有它。",
+  "why": "三家店有一家連不上，不能跟客人說全部客滿。沒查到的要老實講，客人才能決定要不要再問。",
+  "evidence": {
+    "summary": "Gemini 3.1 Flash-Lite，餐廳與發票合成題。回傳代碼沒有附說明時，28 次判讀對 12 次，附上說明後 28 次全對。沒有說明的 24 筆合法代碼中，有 16 筆被直接當成某個狀態。",
+    "limits": "單一模型，固定重播假回覆。測的是代碼判讀，沒有測真實服務的部分失敗。",
+    "strength": "single-model",
+    "date": "2026-11-05",
+    "status": "published",
+    "sources": [
+      {
+        "label": "LS-Labs TSO-03 工具契約",
+        "url": "https://lslabs.tw/benchmarks/tool-call-contract/"
+      }
+    ]
+  },
+  "check": "cases.partial",
+  "added": "2026-12-26",
+  "revised": "2026-12-26",
+  "state": "active"
+}

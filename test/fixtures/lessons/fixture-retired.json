@@ -1,0 +1,13 @@
+{
+  "id": "fixture-retired",
+  "kind": "finding",
+  "stage": ["tasks", "talk"],
+  "title": "測試用夾具：已退役",
+  "rule": "這條不應該出現在 status。",
+  "why": "測試用，沒有證據意義。",
+  "evidence": { "summary": "測試夾具，沒有量測", "limits": "不可引用", "strength": "practice", "date": "2026-12-26", "status": "internal", "sources": [] },
+  "check": "design.size",
+  "added": "2026-12-26",
+  "revised": null,
+  "state": "retired"
+}

@@ -1,0 +1,131 @@
+[
+  {
+    "name": "list_classes",
+    "description": "列出某一天某個時段的課",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "教室當地日期，格式 YYYY-MM-DD",
+          "format": "date"
+        },
+        "period": {
+          "type": "string",
+          "description": "時段，morning 早上、afternoon 下午、evening 晚上",
+          "enum": [
+            "morning",
+            "afternoon",
+            "evening"
+          ]
+        }
+      },
+      "required": [
+        "date",
+        "period"
+      ],
+      "additionalProperties": false
+    },
+    "effect": "read",
+    "status": "planned",
+    "responseFields": [
+      {
+        "key": "classes",
+        "type": "array"
+      }
+    ],
+    "returns": [
+      {
+        "field": "classes",
+        "type": "array",
+        "meaning": "那個時段的每一堂課。空清單代表當天那個時段沒有排課，不是沒查成"
+      },
+      {
+        "field": "classes[].class_id",
+        "type": "string",
+        "meaning": "課堂編號，查名額時要用"
+      },
+      {
+        "field": "classes[].name",
+        "type": "string",
+        "meaning": "課名"
+      },
+      {
+        "field": "classes[].teacher",
+        "type": "string",
+        "meaning": "老師"
+      },
+      {
+        "field": "classes[].start",
+        "type": "string",
+        "meaning": "上課時間，24 小時制 HH:MM"
+      }
+    ]
+  },
+  {
+    "name": "get_class_seats",
+    "description": "查單一課堂的人數上限、已報名人數與剩餘名額",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "class_id": {
+          "type": "string",
+          "description": "課堂編號，來自課表"
+        }
+      },
+      "required": [
+        "class_id"
+      ],
+      "additionalProperties": false
+    },
+    "effect": "read",
+    "status": "planned",
+    "responseFields": [
+      {
+        "key": "remaining",
+        "type": "integer"
+      }
+    ],
+    "returns": [
+      {
+        "field": "capacity",
+        "type": "integer",
+        "meaning": "人數上限"
+      },
+      {
+        "field": "booked",
+        "type": "integer",
+        "meaning": "已報名人數"
+      },
+      {
+        "field": "remaining",
+        "type": "integer",
+        "meaning": "剩餘名額，等於人數上限減已報名人數。0 代表額滿"
+      }
+    ]
+  },
+  {
+    "name": "create_booking",
+    "description": "建立報名",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "class_id": {
+          "type": "string",
+          "description": "課堂編號"
+        },
+        "member_id": {
+          "type": "string",
+          "description": "會員編號"
+        }
+      },
+      "required": [
+        "class_id",
+        "member_id"
+      ],
+      "additionalProperties": false
+    },
+    "effect": "write",
+    "status": "planned"
+  }
+]

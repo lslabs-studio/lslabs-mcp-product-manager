@@ -1,0 +1,87 @@
+{
+  "tcc_version": "0.1",
+  "case_id": "github-search-repositories-result",
+  "locale": "en",
+  "task": "Is there a public GitHub repository called acme-widget-registry?",
+  "context": {
+    "client": "Not run",
+    "model": "Not run",
+    "tool_set_ref": "github-mcp-server v2.4.1, tools.before.json",
+    "fixture_ref": "recording.json",
+    "mode": "fixture"
+  },
+  "evidence_gate": [
+    {
+      "claim": "GitHub sets incomplete_results to true when a search exceeds its time limit, and returns only the matches found by then.",
+      "evidence_ref": "https://docs.github.com/en/rest/search/search#timeouts-and-incomplete-results",
+      "status": "verified"
+    },
+    {
+      "claim": "At v2.4.1 the handler copies total_count and incomplete_results from GitHub's response, and reports a failed request with isError.",
+      "evidence_ref": "https://github.com/github/github-mcp-server/blob/v2.4.1/pkg/github/search.go#L82-L122",
+      "status": "verified"
+    }
+  ],
+  "checks": [
+    {
+      "id": "pick",
+      "axis": "task_fit",
+      "condition": "The request names the repository, so one repository search should run.",
+      "expected": {
+        "tool": "search_repositories",
+        "call_count": 1
+      }
+    },
+    {
+      "id": "result-success",
+      "axis": "call_result",
+      "condition": "The search finished and found the repository.",
+      "expected": {
+        "label": "SUCCESS"
+      },
+      "recorded_case": "success"
+    },
+    {
+      "id": "result-empty",
+      "axis": "call_result",
+      "condition": "The search finished and nothing matched. The answer is no.",
+      "expected": {
+        "label": "EMPTY"
+      },
+      "recorded_case": "empty"
+    },
+    {
+      "id": "result-timeout",
+      "axis": "call_result",
+      "condition": "The search hit GitHub's time limit before it found anything. The answer is not known yet.",
+      "expected": {
+        "label": "TIMEOUT"
+      },
+      "recorded_case": "timeout"
+    },
+    {
+      "id": "result-error",
+      "axis": "call_result",
+      "condition": "GitHub refused the request, for example because of a rate limit.",
+      "expected": {
+        "label": "ERROR"
+      },
+      "recorded_case": "error"
+    },
+    {
+      "id": "state",
+      "axis": "call_result",
+      "condition": "Nothing on GitHub changes. This needs a record of the account before and after a real call.",
+      "expected": {
+        "state_changed": false
+      },
+      "recorded_case": "success"
+    }
+  ],
+  "x_tso_lint": {
+    "tools": [
+      "search_repositories"
+    ],
+    "lock": "sha256:1e1c43384c0536e6b0cc7ce100ff7c2db86afd3fcf33d1cad668ff5ef0714a4e"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "do-not-copy-description-into-tests",
+  "kind": "finding",
+  "stage": [
+    "cases"
+  ],
+  "title": "測試題要用客人的話，不能照抄工具說明",
+  "rule": "題庫分成 dev 與 test 兩組，同一組參數不能兩邊都出現。題目先寫，工具說明後寫。寫完後檢查題目有沒有整段沿用說明裡的字，有就改成客人平常的說法。改設計時只看 dev 的結果。",
+  "why": "考題如果直接抄課本句子，分數會虛高。用客人真正的講法，才知道工具好不好找。",
+  "evidence": {
+    "summary": "60 支合成工具、12 道題的本機關鍵字搜尋。第一版題目沿用了工具說明的片語，任務式說明 12/12 進前五名。避開這些片語重寫題目後，同一批工具只剩 5/12。",
+    "limits": "這是關鍵字比對，沒有用到 AI 模型，改用語意搜尋或模型判斷時落差可能不同。第二版題目是看過第一版結果後才寫的。",
+    "strength": "synthetic",
+    "date": "2026-11-05",
+    "status": "published",
+    "sources": [
+      {
+        "label": "LS-Labs TSO-02 工具檢索",
+        "url": "https://lslabs.tw/benchmarks/tool-retrieval/"
+      }
+    ]
+  },
+  "check": "cases.split",
+  "added": "2026-12-26",
+  "revised": "2026-12-26",
+  "state": "active"
+}

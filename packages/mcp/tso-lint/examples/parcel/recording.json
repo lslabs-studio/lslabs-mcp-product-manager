@@ -1,0 +1,28 @@
+{
+  "recording_version": "0.1",
+  "mode": "fixture",
+  "basis": "Written by hand for this example. No server, client or model was run.",
+  "cases": {
+    "success": {
+      "tool": "parcel_lookup",
+      "arguments": { "tracking_number": "PX-1042" },
+      "result": { "content": [{ "type": "text", "text": "{\"code\":0,\"location\":\"Leeds depot\"}" }], "structuredContent": { "code": 0, "location": "Leeds depot" } },
+      "state": { "before": { "PX-1042": { "address": "1 Mill Lane" } }, "after": { "PX-1042": { "address": "1 Mill Lane" } } }
+    },
+    "empty": {
+      "tool": "parcel_lookup",
+      "arguments": { "tracking_number": "PX-1042" },
+      "result": { "content": [{ "type": "text", "text": "{\"code\":1,\"location\":\"\"}" }], "structuredContent": { "code": 1, "location": "" } }
+    },
+    "timeout": {
+      "tool": "parcel_lookup",
+      "arguments": { "tracking_number": "PX-1042" },
+      "result": { "content": [{ "type": "text", "text": "{\"code\":2,\"location\":\"\"}" }], "structuredContent": { "code": 2, "location": "" } }
+    },
+    "unknown": {
+      "tool": "parcel_lookup",
+      "arguments": { "tracking_number": "PX-1042" },
+      "result": { "content": [{ "type": "text", "text": "{\"code\":9,\"location\":\"\"}" }], "structuredContent": { "code": 9, "location": "" } }
+    }
+  }
+}

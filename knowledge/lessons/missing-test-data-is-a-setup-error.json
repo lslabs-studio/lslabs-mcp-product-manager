@@ -1,0 +1,22 @@
+{
+  "id": "missing-test-data-is-a-setup-error",
+  "kind": "sop",
+  "stage": [
+    "cases"
+  ],
+  "title": "測試資料缺一筆，要當成沒準備好",
+  "rule": "題目會用到的每一個操作與參數組合，都要在 fixtures 準備剛好一筆 result 或 error。缺少或重複時先補資料再測，不要把它算成服務逾時，也不要算成工具失敗。要測逾時就明確寫一筆 error。資料用虛構或去識別的內容，金鑰與個資不放進題目、測試資料或紀錄。",
+  "why": "考卷漏印一題，不能算學生答錯。先確定資料都準備好，分數才有意義。",
+  "evidence": {
+    "summary": "本專案早期版本曾在圖書館查館藏的試用中，把漏準備的測試資料誤判成逾時。之後加入檢查：遺漏與重複的測試資料都直接判定為設定錯誤。",
+    "limits": "來自 LS-Labs 自己的一次工具開發經驗，沒有統計這類錯誤多常發生。",
+    "strength": "practice",
+    "date": "2026-12-26",
+    "status": "internal",
+    "sources": []
+  },
+  "check": "cases.fixtures",
+  "added": "2026-12-26",
+  "revised": null,
+  "state": "active"
+}

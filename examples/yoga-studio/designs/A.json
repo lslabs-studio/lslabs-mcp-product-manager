@@ -1,0 +1,20 @@
+{
+  "label": "A",
+  "parent": null,
+  "hypothesis": "一個後端能力對應一個工具，讓 AI 自己先查課表再逐堂查名額",
+  "change": null,
+  "tools": [
+    {
+      "name": "list_classes",
+      "description": "列出某一天某個時段的課",
+      "operation": "list_classes",
+      "params": {}
+    },
+    {
+      "name": "get_class_seats",
+      "description": "查單一課堂的人數上限、已報名人數與剩餘名額",
+      "operation": "get_class_seats",
+      "params": {}
+    }
+  ]
+}
