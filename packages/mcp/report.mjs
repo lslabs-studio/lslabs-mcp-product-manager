@@ -42,10 +42,10 @@ function comparison(s) {
   if(s.selection) {
     const q=s.selection;
     lines.push('','## 工具檢索實驗','',
-      '依開發題嘗試增補詞彙，每回只動一支工具，保留命中數增加的版本。分詞比對沒有使用模型，同分或沒有相符詞時不選。','',
+      '用 tso-lint 比較事先寫好的說明。唯有開發題命中數增加、每題都沒有退步或不確定時，才選用候選說明來跑驗收題。未提供候選時只測原版。','',
       '開發題 '+q.baseline.hits+'/'+q.dev.total+' → '+q.dev.hits+'/'+q.dev.total+'，保留題 '+q.originalHoldout.hits+'/'+q.holdout.total+' → '+q.holdout.hits+'/'+q.holdout.total+'。','',
       '只反映本機詞彙匹配。未測真正的 MCP 客戶端、模型或後端。','',
-      '[用內建 node cli.mjs tso diff 重播](discovery.json)。此檔包含原文，僅供內部使用。兩個工具的分詞與排序不同，請逐題檢查。');
+      '[用內建 node cli.mjs tso diff 重播](discovery.json)。此檔包含原文，僅供內部使用。此處與重播使用相同的排序，請逐題檢查。');
   }
   if(Object.keys(s.extensions).length) lines.push('','## 同案的 AX 證據','',...Object.entries(s.extensions).map(([k,c])=>'- ['+k+']('+k+'/report.md)　通過 '+c.pass+'　失敗 '+c.fail+'　未知 '+c.unknown));
   return lines.join('\n')+'\n';

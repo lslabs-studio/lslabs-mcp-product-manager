@@ -116,7 +116,7 @@ Answer briefly in the language the customer used.
 | [OpenAPI 範例](examples/booking/openapi.json) | OpenAPI 3 JSON。僅將公開 GET、純量 path 與 query 參數轉成可執行候選。授權、寫入、複合輸入、外部參照與不支援的限制需人工檢視。命令列不會自動信任文件中的伺服器網址 |
 | [組合規格](examples/booking/project.json) | `workflow` 指定 `list` 清單操作、回應陣列 `array`、每筆識別鍵 `id`、詳細操作 `detail` 及其關聯參數 `foreign`。合併兩端其餘參數。同名衝突需先處理。清單至多 25 筆，未處理分頁 |
 | [合成回覆](examples/booking/fixtures.json) 與 [測試題](examples/booking/cases.json) | 每個工具和完整參數必須對應一筆 `result` 或 `error`。題目給 `id, split, args, expect`。成功預期用 `rows` 逐筆列出識別碼與獨立真值，`unknown` 列不可確認者，錯誤輸入用 `invalid: true`。可執行比較需提供組合規格與兩組測試題 |
-| [MCP 清單](examples/catalog/tools.json) 與 [檢索題](examples/catalog/routing.json) | 接受工具陣列、`tools` 或 `result.tools`。每題的 `prompt` 是已去識別的工作句，`expected` 為正確名稱或 null 表示不選。只用 `dev` 的句子嘗試增補說明，保留 `test` 做一次對照。變更建議不會寫回產品 |
+| [MCP 清單](examples/catalog/tools.json) 與 [檢索題](examples/catalog/routing.json) | 接受工具陣列、`tools` 或 `result.tools`。每題的 `prompt` 是已去識別的工作句，`expected` 為正確名稱或 null 表示不選。[project.json](examples/catalog/project.json) 的 `descriptions` 可提供一組候選說明，省略時只測原版。不從題目摘錄說明，也不把建議寫回產品 |
 | [replay.json](packages/ax-replay/example.json) 及 [checkout.json](packages/ax-checkout-lab/example.json) | 放入同一目錄即自動附上對應驗收。兩者也各自提供 CLI。操作紀錄另接受 `replay.jsonl`。不會啟動交易、不需要額外安裝 |
 
 ## 如何解讀 build 的結果（v0.2）
@@ -125,6 +125,6 @@ Answer briefly in the language the customer used.
 
 開發和驗收請按任務家族分開。相同輸入不能跨組。合成示範用固定參數和客戶端腳本比較拆開與合併，核對每個識別碼、值與未知清單。參數校驗先於請求。這只衡量正確性與呼叫數，沒有訓練模型或評估自然語言推理能力。有效的 API 回應仍要由產品方另行核對。
 
-工具檢索對照用中文雙字與英文詞的交集，依工具文本的詞數平方根正規化。平手或零命中留空。它僅用來發現詞彙落差，不能預測真實客戶端。候選只在開發題上取捨。驗收題若退步，保留原版並查原因。重覆使用同一驗收集再調整時，須另備未見題才能主張泛化。
+工具檢索對照採用 [tso-lint 的 BM25 字詞排序](packages/mcp/tso-lint/docs/queries.md)，只看第一名。跨越名次門檻的平手列為未知。候選必須通過整句重複檢查，且開發題命中增加、沒有退步或未知才拿去跑驗收題。這只能找出詞彙落差，無法預測真實客戶端。驗收題若退步，保留原版並查原因。快速比較沒有跨次封存，依據結果調整後須另備未見題。
 
 此專案參考 [ToolSandbox](https://arxiv.org/abs/2408.04682) 的過程限制、[CORE](https://arxiv.org/abs/2509.20998) 的路徑觀念及 [GEPA](https://arxiv.org/abs/2507.19457) 的比較思路。現版未實作這些論文的完整算法。MCP 訊息格式依 [stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) 與 [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)。

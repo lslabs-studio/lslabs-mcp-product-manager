@@ -46,24 +46,16 @@ async function attach(path,label,judge,out) {
     return counts;
   }
 }
-function discoveryBundle(before,after,routing) {
-  const cases=routing.filter(r=>r.split==='test').map(({prompt,expected},i)=>({
-    id:'holdout-'+(i+1),query:prompt,expected:expected?[expected]:[],
-    group:expected ? (prompt.includes(expected)?'direct':'indirect') : 'negative'
-  }));
-  return {before:{tools:before},after:{tools:after},k:1,cases};
-}
-
 export async function build(source,out,task) {
   const {input,origin,config,replay:log,checkout:orders}=await inputOf(source);
   const s={...analyze(input,task||config.task),origin,evaluation:null,extensions:{}};
   if (config.routing) {
-    const {tools,...result}=tune(s.tools,config.routing);
+    const {tools,bundle,...result}=tune(s.tools,config.routing,config.descriptions);
     s.selection=result;
     const changes=tools.flatMap((t,i)=>t.description===s.tools[i].description?[]:[{name:t.name,from:s.tools[i].description,to:t.description}]);
     await put(join(out,'suggestions.json'),{changes,adopted:false,review:'只做檢索實驗，使用前須核對語意'});
     await put(join(out,'routing.json'),result);
-    await put(join(out,'discovery.json'),discoveryBundle(s.tools,tools,config.routing));
+    await put(join(out,'discovery.json'),bundle);
   }
   if(s.source==='openapi') await setupApi(s,config,out);
   if(log) s.extensions['ax-replay']=await attach(log,'AX Replay',replay,join(out,'ax-replay'));

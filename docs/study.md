@@ -20,7 +20,9 @@ Copy the example to a private directory. Replace the descriptions with one speci
 node cli.mjs build examples/catalog --out catalog-test
 ```
 
-Start with [the sample catalog](../examples/catalog/). Freeze direct, indirect and negative requests. Tune on development cases, then inspect each held-out prediction in `routing.json`. The proposed edits in `suggestions.json` remain unapplied. `discovery.json` contains both catalogs and prompts, so keep it private. A colleague can import it into tso-lint to examine shortlist changes with another ranking method. Both are lexical simulations.
+Start with [the sample catalog](../examples/catalog/). Set aside direct, indirect and negative requests in `routing.json`. Write a single candidate in the `descriptions` map in [project.json](../examples/catalog/project.json) using product facts. With no map, the original is evaluated unchanged. The build never appends prompts to descriptions. Its copy check catches literal overlap and cannot detect paraphrases.
+
+Only a candidate that improves development hits with zero losses or uncertain cases advances. The held-out predictions in the output `routing.json` are reported after that choice. `suggestions.json` leaves edits unapplied. Keep `discovery.json` private because it contains both catalogs and the held-out prompts. Replay with `node cli.mjs tso diff catalog-test/discovery.json` using the same lexical ranking. The quick build has no persistent seal across runs. Reserve fresh cases after every review or use the guided freeze and verification flow below.
 
 ## Only a description?
 

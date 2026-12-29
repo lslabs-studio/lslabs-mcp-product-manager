@@ -20,7 +20,7 @@ Read `first-run/README.md`. You have three distinct experiments, all local.
 | Question | Result to inspect | Evidence |
 |---|---|---|
 | Should a booking assistant call individual endpoints or a task-level tool? | `lslabs-mcp-product-manager/comparison.md` | A scripted client selects on development cases. The selected workflow passes 12/12 held-out fixture cases. |
-| Did an edited catalog lose a customer request? | `tool-selection/discovery.json` | Two tool lists and held-out prompts. Use `node cli.mjs tso diff first-run/tool-selection/discovery.json` for a second lexical check. The ranking methods differ. |
+| Did an edited catalog lose a customer request? | `tool-selection/discovery.json` | Replay the same held-out lexical comparison with `node cli.mjs tso diff first-run/tool-selection/discovery.json`. |
 | Did retrying save one order, and was it the right order? | `retry-lab/index.html` and `retry-lab/after/checkout.json` | A simulated clock, real local files, snapshots at reply and settlement, plus a product-specific check. |
 
 These are separate fixtures. No model was scored and no store was contacted. The exported server is a read-only fixture for local testing. Its definition and example client config are under `first-run/lslabs-mcp-product-manager/`. Inspect them before connecting any client.
