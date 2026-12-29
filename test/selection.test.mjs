@@ -35,6 +35,19 @@ test('a higher total cannot hide a lost dev case or an ambiguous choice',()=>{
  assert.ok(uncertain.iterations[0].uncertain>0);
  assert.equal(uncertain.selected,'original');
 });
+test('a Latin word suffix is not a pasted question',()=>{
+  const rows=[{split:'dev',prompt:'Which warehouse?',expected:'stock'},
+    {split:'test',prompt:'Use stock',expected:'stock'}];
+  const result=tune([{name:'stock',description:'Inventory'}],rows,{stock:'Warehouse stock by product.'});
+  assert.equal(result.selected,'candidate');
+});
+test('a BM25 holdout cannot reuse the exact development terms in a different order',()=>{
+  const tools=[{name:'stock',description:'Inventory'}];
+  for(const [a,b] of [['What is availability?','Please show availability.'],['Red price','Price RED red']]) {
+    const rows=[{split:'dev',prompt:a,expected:'stock'},{split:'test',prompt:b,expected:'stock'}];
+    assert.throws(()=>tune(tools,rows,{stock:'Warehouse availability'}),/BM25/);
+  }
+});
 test('reject leakage across fixtures, including shuffled keys',()=>{
  assert.throws(()=>partition([{split:'dev',id:'1',args:{n:1,b:2},expect:{}},{split:'test',id:'2',args:{b:2,n:1},expect:{}}]));
 });

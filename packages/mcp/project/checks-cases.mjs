@@ -1,7 +1,8 @@
 import { brokenFields,validate } from '../runtime/engine.mjs';
-import { backendOf,lookupsOf,operationProblems,splitOf,tryCompile } from './compile.mjs';
+import { containsQuestion,questionKey } from '../prompts.mjs';
+import { backendOf,lookupKeys,lookupsOf,operationProblems,splitOf,tryCompile } from './compile.mjs';
 import { allows,normalize } from './grade.mjs';
-import { isDate,sameCall,stable } from './store.mjs';
+import { isDate,sameCall } from './store.mjs';
 
 const ACTIONS=['call','clarify','decline'];
 const SPLITS=['dev','test'];
@@ -12,7 +13,6 @@ const nameOf=c=>'題目 '+(c.id??'（沒有 id）');
 const answerOf=c=>c.expect?.answer??{};
 const listed=value=>Array.isArray(value)?value:[];
 const isList=value=>value===undefined||(Array.isArray(value)&&value.every(v=>typeof v==='string'&&normalize(v)));
-const callKey=c=>stable(backendOf(c).map(call=>stable([call.op,call.args??{}])).sort());
 
 function shapeProblem(c) {
   if(blank(c.id)||blank(c.prompt)||blank(c.family)) return '缺少 id、family 或 prompt';
@@ -29,16 +29,20 @@ function shapeProblem(c) {
 function splitChecks(cases,add) {
   const ids=new Set(),prompts=new Set(),groups=new Map();
   for(const c of cases) {
-    const problem=shapeProblem(c),prompt=normalize(c.prompt);
+    const problem=shapeProblem(c),prompt=questionKey(c.prompt);
     if(problem) add('cases.split','error',nameOf(c)+' '+problem);
     if(ids.has(c.id)) add('cases.split','error',nameOf(c)+' 的 id 重複');
     if(prompt&&prompts.has(prompt)) add('cases.split','error',nameOf(c)+' 的問句和另一題相同');
     ids.add(c.id);
     prompts.add(prompt);
-    if(!backendOf(c).length) continue;
-    const key=callKey(c),earlier=groups.get(key);
-    if(earlier&&earlier.split!==c.split) add('cases.split','error',nameOf(c)+' 和 '+earlier.id+' 查的條件完全一樣，卻分在練習和驗收兩組');
-    if(!earlier) groups.set(key,c);
+    if(problem) continue;
+    const overlap=new Set();
+    for(const key of lookupKeys(lookupsOf(c))) {
+      const earlier=groups.get(key);
+      if(earlier&&earlier.split!==c.split) overlap.add(earlier.id);
+      if(!earlier) groups.set(key,c);
+    }
+    if(overlap.size) add('cases.split','error',nameOf(c)+' 和 '+[...overlap].join('、')+' 有相同的查詢條件，卻分在練習和驗收兩組');
   }
 }
 
@@ -105,7 +109,7 @@ function replyProblem(op,f) {
   if(f.error||operationProblems(op).length) return null; // a broken operation is reported against operations.json
   const broken=brokenFields(op,f.result);
   if(!broken.length) return null;
-  const describe=({key,type})=>f.result?.[key]==null?'缺少 '+key:key+' 的型別不是 '+type;
+  const describe=({key,type})=>(f.result?.[key]??null)===null?'缺少 '+key:key+' 的型別不是 '+type;
   return {message:'的 result 和 operations.json 的 responseFields 對不上：'+broken.map(describe).join('、'),
     fix:'在這筆 result 補上或改正欄位。真實回覆本來就不一定有這個欄位時，改從 responseFields 拿掉它。'};
 }
@@ -156,14 +160,20 @@ function truthChecks(project,add) {
 
 // Everything a design tells the AI in words, tool by tool.
 const wordsOf=project=>project.designs.flatMap(({label,draft})=>(tryCompile(project,draft).design?.tools??[]).map(tool=>({where:label+' 版的 '+tool.name,
-  text:[tool.description,...Object.values(tool.inputSchema.properties).map(p=>p.description??'')].map(normalize).join('\n')})));
+  text:[tool.description,...Object.values(tool.inputSchema.properties).map(p=>p.description??'')].join('\n')})));
 
-// A description that contains a banned phrase teaches the AI to say it. Whether that is right needs a reader, so this only reminds.
+// A copied question blocks the run. A phrase also present in a negative rubric requires human context.
 function wordingChecks(project,add) {
   const words=wordsOf(project),banned=new Map();
+  if(containsQuestion(words.map(w=>w.text),project.cases.map(c=>c.prompt))) {
+    add('cases.wording','error','工具或參數說明裡出現整句測試問法。','designs/',{
+      why:'把測試問句抄進說明會高估工具的表現。',
+      fix:'依實際功能重寫說明，保留原題。若已看過驗收結果，請換一批新的驗收題。'
+    });
+  }
   for(const c of project.cases) for(const phrase of listed(answerOf(c).exclude)) banned.set(phrase,[...banned.get(phrase)??[],c.id]);
   for(const [phrase,ids] of banned) {
-    const taught=words.filter(({text})=>text.includes(normalize(phrase))).map(({where})=>where);
+    const taught=words.filter(({text})=>normalize(text).includes(normalize(phrase))).map(({where})=>where);
     if(taught.length) add('cases.wording','warn','題目 '+[...new Set(ids)].join('、')+' 的 exclude「'+phrase+'」也寫在工具說明裡：'+taught.join('、')+'。AI 照說明講就會被算沒過');
   }
 }
@@ -171,7 +181,7 @@ function wordingChecks(project,add) {
 export function caseChecks(project) {
   const {cases}=project,found=[];
   // `awaits` marks gaps that a later step fills in: a public reply to capture, or the answer read from it.
-  const add=(id,severity,message,where='cases.json',{fix,awaits}={})=>{found.push({id,severity,where,message,fix,awaits});};
+  const add=(id,severity,message,where='cases.json',{why,fix,awaits}={})=>{found.push({id,severity,where,message,why,fix,awaits});};
   replyChecks(project,add);
   if(!cases.length) return found;
   const {today}=project.config;

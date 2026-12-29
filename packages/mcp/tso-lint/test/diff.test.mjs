@@ -154,6 +154,7 @@ test('sharing is a redacted PR note, including uncertainty but no ids, phrases o
     const markdown=share(report,lang);
     assert.doesNotMatch(markdown,/shipment|SECRET|PRIVATE|track_parcel/);
     assert.match(markdown,/LS-Labs/);
+    assert.doesNotMatch(markdown,/https?:\/\//);
     assert.match(markdown,/1/);
   }
 });

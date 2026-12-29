@@ -1,4 +1,5 @@
-import {independentDescriptions} from './selection.mjs';
+import './tso-lint/engine/check.js';
+import {independentDescriptions,questionKey} from './prompts.mjs';
 import {checkTools} from './tso-lint/lib/check.mjs';
 import {withServer} from './research/wire.mjs';
 import {writeServer} from './runtime-files.mjs';
@@ -45,7 +46,7 @@ function queries(spec,tools) {
   const {questions}=spec;
   requireThat(Array.isArray(questions)&&questions.every(q=>strings(q?.query)&&groups.includes(q.group))&&
     groups.every(g=>questions.some(q=>q.group===g)),'Include direct, indirect and negative intent');
-  requireThat(list(questions.map(q=>q.query.normalize('NFKC').trim().toLowerCase())),'Repeat question');
+  requireThat(list(questions.map(q=>questionKey(q.query))),'Repeat question');
   independentDescriptions([spec.before,spec.description],questions.map(q=>q.query));
   return {before:{tools:[{...tools[0],description:spec.before}]},after:{tools},
     cases:questions.map(({query,group},i)=>({id:'q'+(i+1),query,group,expected:group==='negative'?[]:[spec.tool]}))};
@@ -112,6 +113,9 @@ async function exercise(folder,spec,design,input) {
     const proof={status:pass?'ready-local':'revise',source:spec.source,asOf:spec.asOf,example:spec.example,
       calls,missingNames,invalidRejected:2,discovery:{...report.summary,recorded:report.recorded},missed,definitionFindings:audit.findings.length,
       evidence:'Scripted local stdio calls and a separate lexical comparison of supplied descriptions. No model or live integration tested.'};
+    if(calls.some(c=>c.checked==='ids')) {
+      proof.evidence+=' ID-only checks cannot detect incorrect source values. Supply independent expectedRows.';
+    }
     await save(folder,'audit.json',audit);
     await save(folder,'queries.json',input);
     await save(folder,'proof.json',proof);

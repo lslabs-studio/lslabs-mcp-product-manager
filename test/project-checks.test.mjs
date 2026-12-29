@@ -63,6 +63,24 @@ test('cases.split catches shared lookups, prompts and ids across groups',async()
   await expectFinding('cases.split','error','cases.json',c=>{byId(c,'t-closed').expect.backend=byId(c,'d-closed').expect.backend;});
   await expectFinding('cases.split','error','cases.json',c=>{byId(c,'t-closed').prompt=byId(c,'d-closed').prompt+' ';});
   await expectFinding('cases.split','error','cases.json',c=>{byId(c,'t-closed').id='d-closed';});
+  await expectFinding('cases.split','error','cases.json',c=>{byId(c,'t-closed').prompt=byId(c,'d-closed').prompt+'？！';});
+});
+test('one shared backend request inside a longer workflow invalidates the split',async()=>{
+  await expectFinding('cases.split','error','cases.json',cases=>{
+    const source=byId(cases,'d-sunday').expect.backend[0];
+    const target=byId(cases,'t-closed');
+    target.prompt='1 月 10 日上午有開什麼課？';
+    target.expect.backend=[{op:source.op,args:Object.fromEntries(Object.entries(source.args).reverse())}];
+    target.expect.answer={include:['晨間伸展']};
+  });
+  await expectFinding('cases.split','error','cases.json',cases=>{
+    byId(cases,'t-closed').expect.allow=[byId(cases,'d-sunday').expect.backend[1]];
+  });
+});
+test('the guided workflow blocks a whole question copied into a tool description without printing it',async()=>{
+  const prompt=byId(await readJson(EXAMPLE,'cases.json'),'t-closed').prompt;
+  const hit=await expectFinding('cases.wording','error','designs/B.json',d=>{d.tools[0].description+=' '+prompt;});
+  assert.ok(!hit.message.includes(prompt));
 });
 test('cases.coverage',async()=>{
   await expectFinding('cases.coverage','error','cases.json',c=>c.filter(x=>x.id!=='d-no-date'));

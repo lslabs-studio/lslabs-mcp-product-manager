@@ -75,6 +75,20 @@ test('a wrong answer under the right id prevents delivery of a local config',asy
   await assert.rejects(readFile(join(out,'client.local.json')),{code:'ENOENT'});
 });
 
+test('legacy ID-only checks flag the absence of independent source values',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'ids '));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const spec=await json(examples),file=join(root,'brief.json'),out=join(root,'trial');
+  for(const item of spec.tests) delete item.expectedRows;
+  spec.rows[1].level='Incorrect level';
+  await writeFile(file,JSON.stringify(spec));
+  const result=run('make',file,'--out',out);
+  assert.equal(result.status,0,result.stderr);
+  const proof=JSON.parse(result.stdout);
+  assert.match(proof.evidence,/ID-only.*cannot detect incorrect source values/);
+  assert.match(await readFile(join(out,'summary.md'),'utf8'),/ID-only.*cannot detect incorrect source values/);
+});
+
 test('copying a question into the description is rejected before writing a server',async t=>{
   const root=await mkdtemp(join(tmpdir(),'copy '));
   t.after(()=>rm(root,{recursive:true,force:true}));

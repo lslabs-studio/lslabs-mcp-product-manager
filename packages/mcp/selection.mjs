@@ -1,26 +1,18 @@
 // A fixed variant competes against the original. No fragment of a query becomes a tool definition.
 import './tso-lint/engine/check.js';
-
-const compact=text=>text.normalize('NFKC').toLowerCase().replace(/[\p{P}\p{Z}\s]+/gu,'');
-
-// Exact, long quotation only. Ordinary product names and short overlapping terms are useful.
-export function independentDescriptions(descriptions,queries) {
-  const all=descriptions.map(compact);
-  for(const query of queries) {
-    const key=compact(query);
-    const phrase=(query.match(/[\p{L}\p{N}]+/gu)?.length??0)>1 || /\p{Script=Han}{4}/u.test(key);
-    if(key.length>=4 && all.some(text=>text===key||(phrase&&text.includes(key)))) {
-      throw new Error('Check for a question copied into a description. Write the scope independently.');
-    }
-  }
-}
+import {independentDescriptions,questionKey} from './prompts.mjs';
 
 function splits(tools,rows) {
-  const keys=new Set(),dev=[],test=[];
+  const keys=new Set(),features=new Map(),dev=[],test=[];
   for(const row of rows) {
-    const key=typeof row?.prompt==='string'&&compact(row.prompt);
+    const key=typeof row?.prompt==='string'&&questionKey(row.prompt);
     if(!key||keys.has(key)||!['dev','test'].includes(row.split)) throw new Error('題目空白、重複或未指定分組');
     if(row.expected!==null&&!tools.some(t=>t.name===row.expected)) throw new Error('預期工具不存在');
+    const terms=[...new Set(globalThis.ToolDiff.tokenize(row.prompt))].sort().join(' ');
+    if(terms&&features.has(terms)&&features.get(terms)!==row.split) {
+      throw new Error('The development and holdout sets share identical BM25 query terms. Use a different task.');
+    }
+    features.set(terms,row.split);
     keys.add(key);
     (row.split==='dev'?dev:test).push(row);
   }
@@ -65,6 +57,7 @@ export function tune(original,rows,descriptions={}) {
   const baseline=score(trial,'before');
   const bundle=discoveryBundle(original,tools,test);
   const holdout=globalThis.ToolDiff.compare(bundle);
-  return {tools,bundle,selected:accepted?'candidate':'original',iterations,baseline,
+  const blocked=holdout.summary.regressions>0||holdout.summary.uncertain>0;
+  return {tools,bundle,blocked,selected:accepted?'candidate':'original',iterations,baseline,
     dev:accepted?score(trial,'after'):baseline,originalHoldout:score(holdout,'before'),holdout:score(holdout,'after')};
 }

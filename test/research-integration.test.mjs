@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import {temporary} from './project-helpers.mjs';
 import { capture,casesFrom,compile } from '../packages/mcp/research/frankfurter.mjs';
 import { propose,trial } from '../packages/mcp/research/trial.mjs';
 import { writeServer } from '../packages/mcp/research/index.mjs';
@@ -26,9 +24,28 @@ test('independent GET disagreement stops the experiment',async()=>{
   await assert.rejects(capture(service,[q],async url=>JSON.stringify(url.includes('/rates?')?[{...row,rate:99}]:row)));
   assert.equal(service.fixtures.length,0);
 });
+test('design feedback contains failure reasons without dev prompts, raw replies or customer fields',async()=>{
+  const rows=[{id:q.id,prompt:q.prompt,reason:'not selected',status:'fail',rpc:{private:'private row'}}];
+  const incumbent={rows,score:{pass:0}};
+  const input={label:'R1',best:draft,incumbent,last:{...incumbent,candidate:draft,kept:false}};
+  await propose(service,input,async(label,prompt,parse)=>{
+    assert.equal(label,'R1-design');
+    assert.match(prompt,/not selected/);
+    assert.ok(!prompt.includes(q.prompt));
+    assert.doesNotMatch(prompt,/private row/);
+    return parse(draft);
+  });
+});
+test('a pasted question in a research tool blocks the trial before model use',async()=>{
+  const dir=await temporary();
+  const changed=structuredClone(draft);
+  changed.tools[0].description+=' '+q.prompt;
+  await writeServer(dir,compile(service,changed));
+  await assert.rejects(trial({dir,cases:[q],label:'B',ask:()=>assert.fail('called model')}),/copied/i);
+});
 test('MCP stdio roundtrip isolates answer keys and held-out questions from design and execution',async()=>{
   await capture(service,[q],async url=>JSON.stringify(url.includes('/rates?')?[row]:row));
-  const dir=await mkdtemp(join(tmpdir(),'mcp-eval-'));
+  const dir=await temporary();
   const harness=async(label,prompt,parse)=>{
     assert.ok(!prompt.includes(cases.at(-1).prompt));
     assert.ok(!prompt.includes('"expected"'));
