@@ -19,21 +19,25 @@ function publicLookup(host,_,cb) {
     cb(null,address,4);
   });
 }
-export async function loadPublic(link,hops=0) {
-  const url=new URL(link);
+function checkUrl(url,origin) {
   if (url.protocol!=='https:'||url.port||url.username||url.password||url.hostname.includes(':')||
     (isIPv4(url.hostname)&&!allowedAddress(url.hostname))) throw new Error('只接受公開 HTTPS，不接受帳密或自訂連接埠');
+  if(url.origin!==origin) throw new Error('Refusing a change of origin. Supply the final public HTTPS URL directly.');
+}
+const redirects=new Set([301,302,303,307,308]);
+
+async function get(url,signal) {
   return new Promise((resolve,reject)=>{
-    const options={agent:false,lookup:publicLookup,family:4,signal:AbortSignal.timeout(12000),
+    const options={agent:false,lookup:publicLookup,family:4,signal,
       headers:{'user-agent':'lslabs-mcp-product-manager/0.6.1','accept':'application/json,text/html,text/plain'}};
     const req=request(url,options,res=>{
       const status=res.statusCode;
-      if (status>=300 && status<400 && hops>0 && res.headers.location) {
-        res.resume();
-        try {resolve(loadPublic(new URL(res.headers.location,url),hops-1));} catch(e){reject(e);}
+      if (redirects.has(status) && res.headers.location) {
+        res.destroy();
+        resolve({location:res.headers.location});
         return;
       }
-      if(status<200 || status>299) {res.resume();reject(new Error('HTTP '+status));return;}
+      if(status<200 || status>299) {res.destroy();reject(new Error('HTTP '+status));return;}
       let bytes=0;
       const chunks=[];
       res.on('error',reject);
@@ -42,11 +46,26 @@ export async function loadPublic(link,hops=0) {
         if(bytes>4_000_000) res.destroy(new Error('單一來源上限 4 MB'));
         else chunks.push(chunk);
       });
-      res.on('end',()=>resolve(Buffer.concat(chunks).toString('utf8')));
+      res.on('end',()=>resolve({body:Buffer.concat(chunks).toString('utf8')}));
     });
     req.on('error',reject);
     req.end();
   });
+}
+
+// One deadline for the entire read. Every hop opens a fresh connection and checks its DNS answer.
+export async function loadPublic(link,hops=3) {
+  if(!Number.isInteger(hops)||hops<0||hops>3) throw new Error('Use a redirect limit from 0 to 3');
+  let url=new URL(link);
+  const {origin}=url;
+  const signal=AbortSignal.timeout(12000);
+  for(let i=0;i<=hops;i++) {
+    checkUrl(url,origin);
+    const {body,location}=await get(url,signal);
+    if(!location) return body;
+    url=new URL(location,url);
+  }
+  throw new Error('Too many redirects');
 }
 
 export function endpoint(base,tool,args) {
