@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,writeFile,copyFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,copyFile,mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
-import {tmpdir} from 'node:os';
+import {temporary} from './project-helpers.mjs';
 import {fileURLToPath} from 'node:url';
 import {analyze} from '../packages/mcp/design.mjs';
 import {build} from '../packages/mcp/index.mjs';
@@ -11,7 +11,7 @@ import {checkout} from '../packages/ax-checkout-lab/index.mjs';
 import {replay} from '../packages/ax-replay/index.mjs';
 
 test('an API without a project file still proposes nested queries from response keys',async()=>{
- const out=await mkdtemp(join(tmpdir(),'api-design-'));
+ const out=await temporary();
  const input=new URL('../examples/booking/openapi.json',import.meta.url);
  const s=await build(fileURLToPath(input),out);
  assert.equal(s.proposed.length,1);
@@ -21,7 +21,7 @@ test('an API without a project file still proposes nested queries from response 
  assert.equal(s.tools.length,2);
 });
 test('malformed AX inputs do not erase the base project',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'study-error-'));
+ const dir=await temporary();
  await writeFile(join(dir,'product.md'),'# Read the help center');
  await writeFile(join(dir,'replay.json'),'{');
  await copyFile(new URL('../packages/ax-checkout-lab/example.json',import.meta.url),join(dir,'checkout.json'));
@@ -44,7 +44,7 @@ test('product discovery makes task-specific hypotheses and does not expose write
  assert.ok(y.tools[0].evidence.length);
 });
 test('both projects are discovered independently and together',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'study-mix-'));
+ const dir=await temporary();
  for(const subset of [[],['replay'],['checkout'],['replay','checkout']]) {
    const folder=join(dir,'input'+subset.join('-'));
    await mkdir(folder);

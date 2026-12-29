@@ -5,6 +5,7 @@ import {syncBuiltinESMExports} from 'node:module';
 import {Readable} from 'node:stream';
 import https from 'node:https';
 import {loadPublic} from '../packages/mcp/runtime/http.mjs';
+import {inputOf} from '../packages/mcp/source.mjs';
 
 // Simulate the transport after URL selection. No DNS or external requests are made.
 function transport(t,responses) {
@@ -41,6 +42,21 @@ test('a different origin or unsupported scheme stays out of scope',async t=>{
   const calls=transport(t,targets.map(location=>({status:302,location})));
   for(const target of targets) await assert.rejects(loadPublic(base,2),/origin|HTTPS/,target);
   assert.equal(calls.length,targets.length);
+});
+
+test('a repository shortcut follows the same public URL rules before choosing its README',async t=>{
+  const calls=transport(t,Array(3).fill({status:200,body:'# Example'}));
+  await assert.rejects(inputOf('http://github.com/example/project'),/HTTPS/);
+  await assert.rejects(inputOf('https://github.com:8443/example/project'),/HTTPS/);
+  assert.equal((await inputOf('https://github.com/example/project')).input,'# Example');
+  assert.deepEqual(calls.map(call=>call.url),['https://raw.githubusercontent.com/example/project/HEAD/README.md']);
+});
+
+test('the 4 MB cap counts body bytes including multi-byte text',async t=>{
+  const body='文'.repeat(1_333_333);
+  transport(t,[{status:200,body:body+'x'},{status:200,body:body+'xx'}]);
+  assert.equal((await loadPublic('https://api.example.test/')).length,body.length+1);
+  await assert.rejects(loadPublic('https://api.example.test/'),/4 MB/);
 });
 
 test('loops and non-redirect 3xx responses stop without returning partial data',async t=>{

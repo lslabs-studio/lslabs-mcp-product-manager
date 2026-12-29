@@ -44,6 +44,7 @@ function comparison(s) {
     lines.push('','## 工具檢索實驗','',
       '用 tso-lint 比較事先寫好的說明。唯有開發題命中數增加、每題都沒有退步或不確定時，才選用候選說明來跑驗收題。未提供候選時只測原版。','',
       '開發題 '+q.baseline.hits+'/'+q.dev.total+' → '+q.dev.hits+'/'+q.dev.total+'，保留題 '+q.originalHoldout.hits+'/'+q.holdout.total+' → '+q.holdout.hits+'/'+q.holdout.total+'。','',
+      q.blocked?'驗收題有退步或不確定，請保留原版。':'請逐題核對語意，程式沒有套用修改。','',
       '只反映本機詞彙匹配。未測真正的 MCP 客戶端、模型或後端。','',
       '[用內建 node cli.mjs tso diff 重播](discovery.json)。此檔包含原文，僅供內部使用。此處與重播使用相同的排序，請逐題檢查。');
   }

@@ -16,12 +16,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit
       - run: npm test
+      - run: node scripts/smell-gate.mjs --base origin/main
       - run: node cli.mjs demo --out ci-demo
       - run: node ci-demo/lslabs-mcp-product-manager/server/verify.mjs
       - run: node scripts/standalone.mjs ci-viewer.html
-      - run: npm pack --offline --ignore-scripts
+      - run: npm run test:package

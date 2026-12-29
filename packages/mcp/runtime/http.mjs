@@ -19,7 +19,7 @@ function publicLookup(host,_,cb) {
     cb(null,address,4);
   });
 }
-function checkUrl(url,origin) {
+export function checkUrl(url,origin=url.origin) {
   if (url.protocol!=='https:'||url.port||url.username||url.password||url.hostname.includes(':')||
     (isIPv4(url.hostname)&&!allowedAddress(url.hostname))) throw new Error('只接受公開 HTTPS，不接受帳密或自訂連接埠');
   if(url.origin!==origin) throw new Error('Refusing a change of origin. Supply the final public HTTPS URL directly.');
@@ -29,7 +29,7 @@ const redirects=new Set([301,302,303,307,308]);
 async function get(url,signal) {
   return new Promise((resolve,reject)=>{
     const options={agent:false,lookup:publicLookup,family:4,signal,
-      headers:{'user-agent':'lslabs-mcp-product-manager/0.6.1','accept':'application/json,text/html,text/plain'}};
+      headers:{'user-agent':'lslabs-mcp-product-manager/0.7.0-rc.1','accept':'application/json,text/html,text/plain'}};
     const req=request(url,options,res=>{
       const status=res.statusCode;
       if (redirects.has(status) && res.headers.location) {

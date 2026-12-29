@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync,writeFileSync,readFileSync,existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
+import {temporary} from './project-helpers.mjs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const cwd = fileURLToPath(new URL('../', import.meta.url));
-const sandbox = mkdtempSync(join(tmpdir(), 'mcp study '));
+const sandbox = await temporary();
 const file = (p) => join(sandbox, p);
 const read = (p) => JSON.parse(readFileSync(file(p), 'utf8'));
 function run(...params) {
@@ -17,6 +17,26 @@ function build(source, name, ...args) {
   assert.equal(r.status,0,r.stderr);
   return read(name+'/study.json');
 }
+test('a lost holdout blocks the catalog build even when another holdout improves',()=>{
+  const dir=file('catalog');
+  mkdirSync(dir);
+  const save=(name,value)=>writeFileSync(join(dir,name+'.json'),JSON.stringify(value));
+  save('tools',{tools:[{name:'stock',description:'Inventory',inputSchema:{type:'object',properties:{}}}]});
+  save('project',{descriptions:{stock:'Availability'}});
+  save('routing',[
+    {split:'dev',prompt:'Is availability low?',expected:'stock'},
+    {split:'test',prompt:'Find inventory',expected:'stock'},
+    {split:'test',prompt:'Check availability',expected:'stock'}
+  ]);
+  const result=run('cli.mjs','build',dir,'--out',file('held'));
+  assert.equal(result.status,2,result.stderr);
+  const {selected,blocked,originalHoldout,holdout}=read('held/routing.json');
+  assert.equal(selected,'candidate','a holdout may block adoption but must never select a variant');
+  assert.equal(blocked,true);
+  assert.deepEqual([originalHoldout.hits,holdout.hits],[1,1]);
+  assert.equal(read('held/suggestions.json').adopted,false);
+  assert.equal(run('cli.mjs','tso','diff',file('held/discovery.json')).status,1);
+});
 test('a product page alone yields a bounded proposal, not made-up evaluation results',()=>{
   writeFileSync(file('site.html'), '<title>Plant Lab</title><script>send_secret()</script><h1>Search plants by name</h1><p>Look up growing zones for herbs.</p>');
   const report=build(file('site.html'),'draft','--task','查詢種植區域');

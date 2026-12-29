@@ -1,0 +1,23 @@
+{
+  "workspaces": {
+    ".": {
+      "entry": ["test/*.test.mjs"],
+      "project": ["**/*.{mjs,js}"]
+    },
+    "packages/ax-replay": {
+      "entry": ["viewer/ui/*.js"],
+      "project": ["**/*.{mjs,js}"]
+    },
+    "packages/ax-checkout-lab": {
+      "project": ["**/*.mjs"]
+    },
+    "packages/mcp": {
+      "entry": ["runtime/server.mjs", "runtime/verify.mjs", "research/delivery-verify.mjs", "research/verify.mjs"],
+      "project": ["**/*.mjs"]
+    },
+    "packages/mcp/tso-lint": {
+      "entry": ["ui/*.js", "test/*.test.mjs"],
+      "project": ["**/*.{mjs,js}"]
+    }
+  }
+}

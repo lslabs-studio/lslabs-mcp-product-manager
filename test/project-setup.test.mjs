@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cp,mkdir,readFile,writeFile } from 'node:fs/promises';
+import { cp,mkdir,readFile,unlink,writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { capture } from '../packages/mcp/project/capture.mjs';
@@ -69,11 +69,15 @@ test('a failed import leaves no folder behind',async()=>{
   await assert.rejects(start(root,{url:'https://example.com/'},{diagnose:none,readPage:async()=>{throw new Error('HTTP 500');}}),/500/);
   assert.equal(existsSync(root),false);
 });
-test('doctor recommends a runner without throwing',async()=>{
-  const ready=await doctor({node:'22.1.0',claude:async()=>({installed:true,ready:true,detail:''}),hasCodex:()=>true});
+test('doctor follows the declared Node range when recommending a runner',async()=>{
+  const ready=await doctor({node:'22.13.0',claude:async()=>({installed:true,ready:true,detail:''}),hasCodex:()=>true});
   assert.deepEqual([ready.ok,ready.runner,ready.codex.ready],[true,'claude',false]);
   const missing=await doctor({node:'20.0.0',claude:async()=>({installed:false,ready:false,detail:''}),hasCodex:()=>false});
   assert.deepEqual([missing.ok,missing.runner],[false,'none']);
+  for(const [node,ok] of [['22.12.0',false],['23.8.0',false],['24.0.0',true]]) {
+    const check=await doctor({node,claude:async()=>({installed:false,ready:false}),hasCodex:()=>false});
+    assert.equal(check.ok,ok,node);
+  }
 });
 test('the claude runner exposes only this server and codex is refused',()=>{
   const args=claudeArgs({model:'haiku',system:'x',configFile:'c.json'}),after=flag=>args[args.indexOf(flag)+1];
@@ -131,30 +135,24 @@ test('knowledge check finds format errors, unknown checks and uncovered checks',
 test('every shipped lesson is valid and every check has an active lesson',async()=>{
   assert.deepEqual((await auditLessons()).problems,[]);
 });
-test('install copies the skill to the named folder only, without generated runs',async()=>{
-  const from=join(await temporary(),'pack'),to=join(await temporary(),'skills');
-  await mkdir(join(from,'examples','demo','runs'),{recursive:true});
+test('an incomplete source cannot leave a partial skill install',async()=>{
+  const from=await temporary(),to=await temporary();
   await mkdir(join(from,'packages'));
-  for(const f of ['SKILL.md','package.json','cli.mjs','examples/demo/a.json','examples/demo/runs/x.json','packages/x.mjs','secret.txt']) await writeFile(join(from,f),'x');
-  const {target,missing}=await install(to,{from});
-  assert.ok(existsSync(join(target,'examples','demo','a.json')));
-  assert.ok(!existsSync(join(target,'examples','demo','runs'))&&!existsSync(join(target,'secret.txt')));
-  assert.ok(missing.includes('guide'));
-  await assert.rejects(install(to,{from}),/已經裝過/);
+  for(const f of ['SKILL.md','package.json','cli.mjs']) await writeFile(join(from,f),'{}');
+  await assert.rejects(install(to,{from}),/不完整/);
+  assert.equal(existsSync(join(to,'lslabs-mcp-product-manager')),false);
   await assert.rejects(install(from,{from}),/自己的資料夾/);
   await assert.rejects(install(undefined,{from}),/--to/);
 });
 test('install expands ~ to the home folder and prints the full path',async()=>{
-  const from=join(await temporary(),'pack'),home=await temporary();
-  await mkdir(join(from,'packages'),{recursive:true});
-  for(const f of ['SKILL.md','package.json','cli.mjs']) await writeFile(join(from,f),'x');
+  const home=await temporary();
   for(const [to,folder] of [
     ['~',home],
     ['~/.claude/skills',join(home,'.claude','skills')],
     ['~\\other',join(home,'other')],
     ['~\\nested\\skills',join(home,'nested','skills')]
   ]) {
-    const {target}=await install(to,{from,home});
+    const {target}=await install(to,{home});
     assert.equal(target,join(folder,'lslabs-mcp-product-manager'));
     assert.ok(existsSync(join(target,'SKILL.md')));
   }
@@ -164,9 +162,35 @@ test('install expands ~ to the home folder and prints the full path',async()=>{
   assert.equal(existsSync(join(home,'~')),false);
 });
 test('an installed copy of this package runs on its own',async()=>{
-  const {target}=await install(await temporary());
-  const run=spawnSync(process.execPath,[join(target,'cli.mjs'),'check',join(target,'examples','yoga-studio')],{encoding:'utf8',windowsHide:true,timeout:20000});
-  assert.equal(run.status,0,run.stderr);
+  const home=await temporary();
+  const {target}=await install(home);
+  await assert.rejects(install(home),/已經裝過/);
+  const absent=['test','scripts','index.html','engine','ui','node_modules','docs/preview.png','examples/frankfurter',
+    'packages/ax-replay','packages/ax-checkout-lab','packages/mcp/tso-lint/examples/github-mcp-server',
+    'packages/mcp/tso-lint/test','packages/mcp/research/frankfurter.mjs'];
+  for(const path of absent) assert.equal(existsSync(join(target,path)),false,path);
+  const run=(...args)=>spawnSync(process.execPath,[join(target,'cli.mjs'),...args],{cwd:target,encoding:'utf8',windowsHide:true,timeout:20000});
+  for(const args of [['check','examples/yoga-studio'],['make','examples/studio.json','--out','../lookup'],
+    ['tso','diff','../lookup/queries.json','--strict'],['tso','diff','--format','html']]){
+    const r=run(...args);
+    assert.equal(r.status,0,r.stderr);
+  }
+  assert.doesNotMatch(run('help').stdout,/timeline|frankfurter/);
+  assert.match(run('demo').stderr,/full package/i);
+  assert.equal(existsSync(join(target,'runs')),false);
+  const generated=['examples/yoga-studio/runs/history.json','examples/yoga-studio/delivery/server.json',
+    'packages/mcp/project/local.mjs','.env'];
+  for(const path of generated) {
+    await mkdir(join(target,path,'..'),{recursive:true});
+    await writeFile(join(target,path),'{}');
+  }
+  const {target:copy}=await install(await temporary(),{from:target});
+  assert.equal(existsSync(join(copy,'examples/studio.json')),true);
+  for(const path of generated) assert.equal(existsSync(join(copy,path)),false,path);
+  await unlink(join(target,'packages/mcp/project/verify.mjs'));
+  const to=await temporary();
+  await assert.rejects(install(to,{from:target}),/不完整/);
+  assert.equal(existsSync(join(to,'lslabs-mcp-product-manager')),false);
 });
 test('exit codes: status is always 0, bad input 1, failed checks 2',async()=>{
   const root=await example(),missing=join(root,'nowhere');

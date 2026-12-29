@@ -28,7 +28,7 @@ const first=(list,n=3)=>list.slice(0,n).map(f=>'發生什麼　'+f.where+'：'+f
 function environment({project}) {
   const {kind}=project.config.runner;
   if(kind==='claude') return done('會用 Claude 訂閱逐題實測');
-  if(kind==='none') return done('不做真實模型測試，只檢查工具查不查得到資料');
+  if(kind==='none') return done('不做真實模型測試，只檢查工具能否送出指定查詢');
   return blocked('project.json 的 runner.kind 是 '+kind+'，這一版不支援',{
     do:['跑 doctor 看這台電腦能用什麼','把 project.json 的 runner.kind 改成 doctor 建議的 claude 或 none'],files:['project.json'],command:'node '+quote(CLI)+' doctor',
     say:'我先確認這台電腦能不能請真的 AI 試用工具，不能的話也可以先做設計。'});
@@ -160,7 +160,7 @@ function cases(context) {
 
 const usesModel=project=>project.config.runner.kind!=='none';
 const announce=(project,budget,questions)=>usesModel(project)?'我現在請真的 AI 作答，這一步大約 '+questions+' 次，在你同意的 '+budget.agreed+' 次以內，不用再確認。'
-  :'我會檢查每個版本的工具查不查得到題目要的資料，不會用到 AI 額度。';
+  :'我會檢查每個版本能否送出題目指定的查詢，不會用到 AI 額度。';
 
 // The user is asked once for the whole flow, and again only when the agreed number would not be enough.
 function askQuota(project,budget,{planned,most}) {
@@ -170,7 +170,7 @@ function askQuota(project,budget,{planned,most}) {
     do:['把下面那句話說給使用者聽，等他回答。整個流程只需要問這一次，沒超過同意的次數就不必再問','他同意後，把他的原話填進 --note 執行指令。他同意的次數不同，就改 --requests，這是從專案開始累計的總數。他說的上限比預估少時照他的數字記，不要請他提高，status 會列出上限內做得到的安排',
       '他不想用額度，就把 project.json 的 runner.kind 改成 none 再繼續'],files:[],
     command:command('confirm',project.root,'quota','--requests',most,'--note','"使用者的原話"'),
-    say:(again?'原本說好的 '+budget.agreed+' 次不夠用，目前已經問了 '+budget.used+' 次。從頭算起，':'接下來我會請真的 AI 一題一題試用這些工具，用的是你的 Claude 訂閱額度。')+range+'。可以開始嗎？不想用也沒關係，我可以只檢查工具查不查得到資料。'});
+    say:(again?'原本說好的 '+budget.agreed+' 次不夠用，目前已經問了 '+budget.used+' 次。從頭算起，':'接下來我會請真的 AI 一題一題試用這些工具，用的是你的 Claude 訂閱額度。')+range+'。可以開始嗎？不想用也沒關係，我可以只檢查工具能否送出指定查詢。'});
 }
 
 const pace=(project,questions)=>usesModel(project)?[paceText(questions)]:[];
@@ -190,7 +190,7 @@ function withinLimit(project,budget,waiting) {
 const outOfRoom=(project,budget)=>todo('使用者同意的 '+budget.agreed+' 次不夠完成接下來的實測',{
   do:['已經用了 '+budget.used+' 次，減到最少的題數和輪數也放不進上限。不要請使用者提高次數，把下面的狀況告訴他','他選擇不再用額度時，把 project.json 的 runner.kind 改成 none，再重跑練習、選版、驗收。報告會寫明沒有做真實模型驗收','他自己主動說可以增加時，才用 confirm quota 記下新的總數'],
   files:['project.json'],command:null,
-  say:'你說的 '+budget.agreed+' 次額度不夠把正式考試做完，我不會超過。剩下的部分可以改成只檢查工具查不查得到資料，不再用額度，報告會寫清楚哪些沒測。這樣可以嗎？'});
+  say:'你說的 '+budget.agreed+' 次額度不夠把正式考試做完，我不會超過。剩下的部分可以改成只檢查工具能否送出指定查詢，不再用額度，報告會寫清楚哪些沒測。這樣可以嗎？'});
 
 // The user already named a limit, so the plan shrinks to fit it instead of the question being asked again.
 function fitVerification(project,budget,selected) {

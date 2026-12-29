@@ -1,11 +1,19 @@
 {
   "name": "lslabs-mcp-product-manager",
-  "version": "0.6.1",
-  "description": "Choose a customer task, build a working read-only MCP server and test the questions your tools miss.",
-  "keywords": ["mcp", "model-context-protocol", "agent-evaluation", "tool-calling", "replay", "idempotency", "offline"],
+  "version": "0.7.0-rc.1",
+  "description": "Check MCP catalogs, verify read-only snapshot replies over stdio and replay offline experiments.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "agent-evaluation",
+    "tool-calling",
+    "replay",
+    "idempotency",
+    "offline"
+  ],
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "^22.13.0 || >=24"
   },
   "bin": {
     "lslabs-mcp-product-manager": "cli.mjs",
@@ -13,32 +21,30 @@
     "ax-checkout-lab": "packages/ax-checkout-lab/cli.mjs"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "packages/mcp/tso-lint"
   ],
   "scripts": {
     "demo": "node cli.mjs demo",
-    "test": "node --test",
+    "test": "node --test \"test/*.test.mjs\" \"packages/mcp/tso-lint/test/*.test.mjs\"",
     "study": "node cli.mjs build examples/booking",
     "replay": "node packages/ax-replay/cli.mjs",
-    "checkout": "node packages/ax-checkout-lab/cli.mjs"
+    "checkout": "node packages/ax-checkout-lab/cli.mjs",
+    "lint": "eslint . --max-warnings 0 && knip && node scripts/smell-gate.mjs --jscpd",
+    "pretest": "npm run lint",
+    "test:package": "node scripts/check-packages.mjs"
   },
   "files": [
     "cli.mjs",
     "scripts/standalone.mjs",
-    "index.html",
-    "engine",
-    "ui",
     "CONTRIBUTING.md",
     "SECURITY.md",
     "CHANGELOG.md",
     "run-demo.cmd",
-    "packages",
-    "examples",
     "agents",
     "guide",
     "knowledge",
     "SKILL.md",
-    "test",
     "README.md",
     "README.zh-TW.md",
     "README.zh-CN.md",
@@ -46,7 +52,47 @@
     "GUIDE.zh-TW.md",
     "EXAMPLES.md",
     "docs",
-    "METHOD.md"
+    "METHOD.md",
+    "packages/*.mjs",
+    "packages/*/*.mjs",
+    "packages/*/*.json",
+    "packages/*/*.md",
+    "packages/ax-replay/viewer",
+    "packages/mcp/project/*.mjs",
+    "packages/mcp/research/*.mjs",
+    "packages/mcp/runtime/*.mjs",
+    "packages/mcp/tso-lint/*.mjs",
+    "packages/mcp/tso-lint/README.md",
+    "packages/mcp/tso-lint/package.json",
+    "packages/mcp/tso-lint/LICENSE",
+    "packages/mcp/tso-lint/engine",
+    "packages/mcp/tso-lint/scripts",
+    "packages/mcp/tso-lint/ui",
+    "packages/mcp/tso-lint/index.html",
+    "packages/mcp/tso-lint/docs/queries.md",
+    "packages/mcp/tso-lint/lib",
+    "packages/mcp/tso-lint/examples/discovery",
+    "packages/mcp/tso-lint/examples/parcel",
+    "examples/studio.json",
+    "examples/booking/*.json",
+    "examples/catalog/*.json",
+    "examples/frankfurter/*.json",
+    "examples/lab/*.json",
+    "examples/repository/*.json",
+    "examples/yoga-studio/*.json",
+    "examples/yoga-studio/designs/*.json",
+    "examples/yoga-studio/sources/owner-notes.txt"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "jscpd": "5.4.3",
+    "knip": "6.52.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lslabs-studio/lslabs-mcp-product-manager.git"
+  }
 }

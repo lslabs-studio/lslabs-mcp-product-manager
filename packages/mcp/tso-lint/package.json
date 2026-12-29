@@ -1,0 +1,28 @@
+{
+  "name": "@lslabs-studio/tso-lint",
+  "version": "0.3.0-rc.1",
+  "description": "Check MCP tool definitions, compare lexical shortlists and replay recorded client observations offline.",
+  "type": "module",
+  "engines": {"node": "^22.13.0 || >=24"},
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lslabs-studio/lslabs-mcp-product-manager.git",
+    "directory": "packages/mcp/tso-lint"
+  },
+  "bin": {"tso-lint": "cli.mjs"},
+  "scripts": {"test": "node --test \"test/*.test.mjs\""},
+  "files": [
+    "cli.mjs",
+    "lib",
+    "engine",
+    "scripts/standalone.mjs",
+    "index.html",
+    "ui",
+    "docs/queries.md",
+    "examples/discovery",
+    "examples/parcel",
+    "LICENSE",
+    "README.md"
+  ]
+}

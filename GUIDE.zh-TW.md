@@ -1,16 +1,16 @@
 # MCP Product Manager
 
-**把價目表、課表或服務介紹交給 AI，做出能實際查詢的本機 MCP。** 也可以拿既有的工具清單來，找出顧客怎麼問時會選錯工具。
+**先找出哪些問法會因工具說明改版而漏接，再用預期資料核對本機 MCP 的回覆。** `node cli.mjs tso diff` 用字詞重疊比較工具清單。要知道模型實際怎麼選，需另行記錄或實測。
 
 [英文首頁](README.md) · [範例課表](examples/studio.json) · [回報沒接到的問法](CONTRIBUTING.md)
 
 ## 開啟資料夾，直接交代需求
 
-在有 Node.js 22 以上、能讀檔與跑指令的 Codex 或 Claude Code 開啟專案。第一次不用設定帳號或另裝檢查器。
+以下指令使用 Node.js 22.x（至少 22.13）或 24 以上，離線測試不需模型帳號。也可以請已能讀檔與跑指令的 AI 助手準備輸入檔，例如以下需求。
 
 > 週六有初階瑜伽，週日有進階皮拉提斯。讓客人用 AI 查課表，幫我測週五怎麼答，不能代訂。
 
-AI 會建立唯讀 MCP，實際啟動並查詢。週六查得到初階瑜伽。週五缺資料，不能答成已額滿。若要求取消會籍，工具也不該接手。已經有 MCP 的人可以交給 AI 一句常失敗的問法，請它修改描述後重跑原題，內建的 tso-lint 會找出退步的題目。
+請助手參考 [範例課表](examples/studio.json) 明列公開欄位、允許的查詢條件及預期完整資料，再執行 `make`。課表只支援正規化後完全相符的資料值。查詢 `{"class":"Yoga","level":"beginner"}` 得到週六，`{"day":"Friday"}` 沒有符合的資料，不能推論已額滿。自然語言轉參數、即時名額、取消會籍都不在範圍內。
 
 ## 重跑範例
 
@@ -19,7 +19,7 @@ node cli.mjs make examples/studio.json --out trial
 node cli.mjs tso diff trial/queries.json --strict
 ```
 
-檢查 `trial/proof.json` 的實際回覆。三題字詞比對從答對兩題變成三題，無法推論模型選用率。資料更新後用新目錄重建。需要分享時先檢查 `trial/summary.md`。設定範本沒有自動寫入用戶端，接上正式資料源、開放給顧客使用仍需另外設定。
+請在新目錄輸出，檢查 `trial/proof.json` 裡的 `calls[].reply`。範例用四組查詢比對預先寫好的 `expectedRows`。舊格式只提供 `ids` 時，無法獨立檢查原始資料填錯的值。字詞比對採用輸入檔已寫好的兩版說明，無法推論模型選用率。資料更新後用新目錄重建。需要分享時先檢查 `trial/summary.md`。設定範本沒有自動寫入用戶端，接上正式資料源、開放給顧客使用仍需另外設定。
 
 ## 選用的進階實驗
 
@@ -49,7 +49,7 @@ AI 會先弄清楚你的產品，列出客人可能想請 AI 幫忙的事，挑�
 node cli.mjs install --to <skills 目錄>
 ```
 
-指令會在該目錄建立 `lslabs-mcp-product-manager` 資料夾，只複製檔案，不會猜位置，也不會修改任何 AI 客戶端的設定。已經裝過時要先把舊資料夾改名。
+指令會在該目錄建立 `lslabs-mcp-product-manager` 資料夾，複製指定的查詢、檢查、引導流程與範例檔案。不會複製 AX 子專案、Frankfurter 實驗、開發測試或 GitHub 大型樣本，也不會修改任何 AI 客戶端的設定。已經裝過時要先把舊資料夾改名。
 
 | 常見位置 | 適用 |
 |---|---|
@@ -96,17 +96,17 @@ node cli.mjs verify <複製後的目錄>
 node cli.mjs deliver <複製後的目錄>
 ```
 
-離線檢查的結果是兩版都查得到全部 8 題需要的資料，A 版用工具 19 次，B 版 8 次。另外 4 題要看 AI 會不會追問或婉拒，離線測不到。這是合成資料，沒有量測 AI 的表現。
+離線檢查中，兩版都能送出 8 題指定的查詢。這包含模擬失敗的情境，未核對回傳資料的正確性。A 版用工具 19 次，B 版 8 次。另外 4 題要看 AI 會不會追問或婉拒，離線測不到。這是合成資料，沒有量測 AI 的表現。
 
 ## 其他獨立工具
 
-這些是 v0.2 就有的功能，和上面的引導流程分開使用。每次輸出到新目錄，省略 `--out` 時放在 `runs/`。
+這些工具位於完整版原始碼和根目錄套件，與上面的 Skill 引導流程分開。接受 `--out` 的指令請指定新目錄，省略時放在 `runs/`。
 
 | 工作 | 指令 | 說明 |
 |---|---|---|
-| 真實模型示範 | `node cli.mjs research https://frankfurter.dev/ [--cases FILE] [--out DIR]` | 只支援這個匯率網站，會用 Claude Pro 或 Max 的訂閱額度，預設 29 次請求。看輸出目錄的 `delivery/index.html` |
+| 真實模型示範 | `node cli.mjs research https://frankfurter.dev/ --allow-live [--cases FILE] [--out DIR]` | 只支援這個匯率網站，會用 Claude Pro 或 Max 的訂閱額度，預設 29 次請求。看輸出目錄的 `delivery/index.html` |
 | 從現有資料產生草案 | `node cli.mjs build <網址、文件、OpenAPI JSON、tools/list 或目錄> [--task 需求] [--out DIR]` | 規則推論，不呼叫模型。範例 `node cli.mjs build examples/booking` |
-| 回覆與實際結果 | `node cli.mjs timeline [pair.json]` | 在命令列比對授權、重試、回覆與結算，亦可打開 `index.html` |
+| 回覆與實際結果 | `node cli.mjs timeline [pair.json]` | 在命令列比對授權、重試、回覆與結算，亦可打開 `packages/ax-replay/viewer/index.html` |
 | 本機重送實驗 | `node cli.mjs lab [order.json] [--out DIR]` | 讀回訂單檔案，分開確認時序與商品條件 |
 | 離線示範 | `node cli.mjs demo [--out DIR]` | 依序跑訂位、操作回放、訂單核對與既有 MCP 檢索。Windows 可雙擊 `run-demo.cmd` |
 | [AX Replay](packages/ax-replay/README.md) | `node cli.mjs replay <事件.json 或 .jsonl> [--out DIR]` | 找出哪一步早於授權 |
@@ -114,10 +114,10 @@ node cli.mjs deliver <複製後的目錄>
 
 兩個 AX 範例各有刻意安排的錯誤。`build` 接受的檔案與判讀方式見 [METHOD.md](METHOD.md)。輸出可能含有題目、工具定義、原始輸入與本機路徑，分享前請去識別化。
 
-也可以用 `npm pack` 打包後在另一個專案離線安裝，提供 `lslabs-mcp-product-manager`、`ax-replay`、`ax-checkout-lab` 三個指令。沒有執行期套件相依。`node --test` 跑所有測試。
+也可以用 `npm pack` 打包後在另一個專案離線安裝，提供 `lslabs-mcp-product-manager`、`ax-replay`、`ax-checkout-lab` 三個指令。沒有執行期套件相依。如只需工具清單檢查器，可用 `npm pack --workspace @lslabs-studio/tso-lint` 單獨打包。在原始碼目錄先跑 `npm ci --ignore-scripts --no-audit` 安裝開發依賴，再跑 `npm test` 與 `npm run test:package`。
 
 ## 目前限制
 
-只做查詢，沒有登入、寫入或付款功能。真實模型測試只支援 Claude Code，預設只用一個模型，結果不能推論其他 AI。評分靠文字比對，會有誤判，所以驗收後要逐題讀過沒過的回答並登記，報告會並列原始與複核後的成績。複核者通常是做設計的 AI，不算獨立驗收。工具順序的影響還沒有排除。`start --url` 與 `capture` 還沒有對真實網站驗證。沒有做過「不裝這個 Skill、讓 AI 自己設計」的對照，所以不能說這樣做比較好，也不保證 AI 會選用你的產品。完整說明見 [METHOD.md](METHOD.md#已知限制)。
+產生的 MCP 僅供查詢，沒有登入、寫入或付款功能。AX 實驗只讀事件紀錄與模擬本機寫入，不會發出真實交易。真實模型測試只支援 Claude Code，預設只用一個模型，結果不能推論其他 AI。評分靠文字比對，會有誤判，所以驗收後要逐題讀過沒過的回答並登記，報告會並列原始與複核後的成績。複核者通常是做設計的 AI，不算獨立驗收。工具順序的影響還沒有排除。`start --url` 與 `capture` 還沒有對真實網站驗證。沒有做過「不裝這個 Skill、讓 AI 自己設計」的對照，所以不能說這樣做比較好，也不保證 AI 會選用你的產品。完整說明見 [METHOD.md](METHOD.md#已知限制)。
 
 程式採 [MIT](LICENSE) 授權。

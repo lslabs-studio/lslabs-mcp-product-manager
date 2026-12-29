@@ -1,5 +1,12 @@
 # MCP Product Manager changes
 
+## 0.7.0-rc.1 · local candidate
+
+- Pack `@lslabs-studio/tso-lint` independently at 0.3.0-rc.1. The root package still includes the `tso` command and both AX labs. The Skill copies only its listed runtime, local examples and guidance. Move an older copy aside before installing a replacement.
+- Compare an explicitly supplied candidate with the original catalog. Only development scores affect selection. Separate held-out results and recorded traces from simulated lexical matches.
+- Validate the studio snapshot over stdio, including the entire public row when `expectedRows` is supplied. Update abbreviated days to full names and enable the `class` filter in the sample.
+- Move the AX Replay viewer to `packages/ax-replay/viewer/index.html`. Require `--allow-live` for the Frankfurter-only research command. Follow up to three same-origin redirects on eligible public HTTPS reads.
+
 ## 0.6.1
 
 Renamed Service to MCP to MCP Product Manager. Use `lslabs-mcp-product-manager` for new installations. The four README editions share a runnable example.

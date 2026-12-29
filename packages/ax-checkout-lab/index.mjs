@@ -19,14 +19,14 @@ function indexOrders(rows,run) {
   const index=new Map();
   for (const order of rows) {
     if (!idOk(order?.id) || index.has(String(order.id))) return null;
-    if (order.run!=null && !idOk(order.run)) return null;
-    if (order.run!=null && String(order.run)===String(run) && order.run!==run) return null;
+    if ((order.run??null)!==null && !idOk(order.run)) return null;
+    if ((order.run??null)!==null && String(order.run)===String(run) && order.run!==run) return null;
     index.set(String(order.id),order);
   }
   return index;
 }
 function changedIdentity(previous,order) {
-  return previous && (previous.id!==order.id || (previous.run!=null && previous.run!==order.run));
+  return previous && (previous.id!==order.id || ((previous.run??null)!==null && previous.run!==order.run));
 }
 export function checkout(input) {
   const {run,expected,before,after,settled=true}=input??{};

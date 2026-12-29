@@ -10,7 +10,7 @@ const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&l
 const PLAIN_REASON={
   write:'動到會改資料的功能','should-not-call':'不該查的時候去查了資料','no-call':'沒有查資料就直接回答','missing-call':'該查的資料沒有查完整',
   'extra-call':'查了條件不對的資料',empty:'沒有回答','missing-fact':'回答少了該有的資訊','missing-any':'沒有把該說的事說清楚',
-  banned:'說了不該說的話','no-evidence':'這次沒有測成',unreachable:'工具查不到需要的資料'
+  banned:'說了不該說的話','no-evidence':'這次沒有測成',unreachable:'工具無法送出指定查詢'
 };
 const ACTION={call:'要查到正確資料',clarify:'要先追問',decline:'要說明做不到'};
 const STATUS={pass:'通過',fail:'沒過',unknown:'沒測成',untested:'未測'};
@@ -100,11 +100,11 @@ function scoreTable({scores,records,selected,runs,cases,kind,assessment,selectio
     return `<tr${label===selected?' class="chosen"':''}><th scope="row">${escape(versionName(label))}${label===selected?'（選定）':''}</th><td><b>${s.pass}/${s.total}</b></td>${changed?`<td><b>${assessment.scores[label].pass}/${s.total}</b></td>`:''}${offline?'':`<td>${s.unsafe}</td><td>${s.unknown}</td>`}<td>${s.calls}</td></tr>`;
   }).join('');
   const perRound=records[labels[0]].rounds[0].rows.length,skipped=scores[selected].untested;
-  const basis=offline?`共 ${cases.length} 題，其中 ${cases.length-skipped} 題要查資料，檢查工具查不查得到。其餘 ${skipped} 題要看 AI 會不會追問或拒絕，這次沒有測。`
+  const basis=offline?`共 ${cases.length} 題，其中 ${cases.length-skipped} 題要查資料，檢查工具能否送出指定查詢。其餘 ${skipped} 題要看 AI 會不會追問或拒絕，這次沒有測。`
     :`每一版都考同一批 ${perRound} 題，各考 ${runs} 輪，所以總數是 ${perRound*runs} 題次。同一題重考的結果會互相影響，不能當成 ${perRound*runs} 個不同的客人。${runs<DEFAULT_RUNS?`每題只考 ${runs} 輪，比預設的 ${DEFAULT_RUNS} 輪少，成績更容易受運氣影響。`:''}`;
   const same=labels.length<3?`<p class="note">選定的就是 ${escape(selected)} 版，所以只需要比較 ${labels.length} 版。</p>`:'';
   return `<h2>在沒看過的題目上，各版表現如何？</h2><p>${basis}</p>
-<div class="scroll" tabindex="0" role="region" aria-label="各版成績"><table><thead><tr><th>版本</th><th>${offline?'查得到':changed?'通過<br>（原始）':'通過'}</th>${changed?'<th>通過<br>（複核後）</th>':''}${offline?'':'<th>不該做<br>卻做了</th><th>沒測成</th>'}<th>用工具<br>次數</th></tr></thead><tbody>${rows}</tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="各版成績"><table><thead><tr><th>版本</th><th>${offline?'能送出指定查詢':changed?'通過<br>（原始）':'通過'}</th>${changed?'<th>通過<br>（複核後）</th>':''}${offline?'':'<th>不該做<br>卻做了</th><th>沒測成</th>'}<th>用工具<br>次數</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="note">選版只看練習題，選定後才用這批題目。題數不多，差一兩題可能只是運氣。</p>${tie?`<p class="note">${escape(tie)}</p>`:''}${reviewNote({assessment,kind})}${same}`;
 }
 
@@ -175,7 +175,7 @@ export function page(report) {
   const {product,task,design,tools,at}=report,name=product.name||'你的產品';
   return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(name)}\u3000AI 工具設計報告</title><style>${STYLE}</style></head><body><main>
-<header><b>${escape(name)}</b><span>${escape(at.slice(0,10))}\u3000MCP Product Manager 0.6.1</span></header>
+<header><b>${escape(name)}</b><span>${escape(at.slice(0,10))}\u3000MCP Product Manager 0.7.0-rc.1</span></header>
 <h1>先讓 AI 幫客人回答「${escape(task.title)}」</h1>
 ${verdict(report)}
 <h2>AI 會拿到什麼工具？</h2><p>${escape(design)} 版共有 ${tools.length} 個工具。下面的說明就是 AI 會讀到的內容。</p>${tools.map(toolCard).join('')}

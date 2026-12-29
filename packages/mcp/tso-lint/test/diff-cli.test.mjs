@@ -100,5 +100,7 @@ test('invalid options or mixed sources cannot silently run the tutorial',()=>{
   assert.match(cli(['--k','3']).stdout,/k=3/);
   const input=sample();
   input.cases[0].query='secret\n\u001b[31mshipment';
-  assert.doesNotMatch(cli(['-'],input).stdout,/\x1b|secret\n/);
+  const {stdout}=cli(['-'],input);
+  assert(!stdout.includes(String.fromCodePoint(0x1b)));
+  assert.doesNotMatch(stdout,/secret\n/);
 });

@@ -1,7 +1,7 @@
 import { stat } from 'node:fs/promises';
 import { join,resolve,dirname } from 'node:path';
 import { exists,read } from '../shared.mjs';
-import { loadPublic } from './runtime/http.mjs';
+import { checkUrl,loadPublic } from './runtime/http.mjs';
 
 function parse(s) {
   const text=s.replace(/^\uFEFF/,'').trim();
@@ -20,6 +20,7 @@ async function pick(dir) {
 export async function inputOf(source) {
   if (/^https?:/i.test(source)) {
     const u=new URL(source);
+    checkUrl(u);
     if (u.search || u.hash) throw new Error('請使用不含查詢字串與片段的公開網址');
     if(u.hostname==='github.com' && /^\/[^/]+\/[^/]+\/?$/.test(u.pathname))
       return {input:parse(await loadPublic('https://raw.githubusercontent.com'+u.pathname.replace(/\/$/,'')+'/HEAD/README.md',2)),origin:u.href,config:{}};

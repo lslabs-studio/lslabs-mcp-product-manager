@@ -31,7 +31,7 @@ export function brokenFields(tool,value) {
     const v=value?.[field.key];
     const type=Array.isArray(v)?'array':typeof v;
     const validType=!field.type || (field.type==='integer'?Number.isSafeInteger(v):field.type===type);
-    return v==null||!validType;
+    return (v??null)===null||!validType;
   });
 }
 function verifyFields(tool,value) {
@@ -62,11 +62,11 @@ async function joinRows(w,args,call,defs) {
   const items=[],unknown=[],ids=new Set();
   for(const row of rows) {
     const id=row?.[w.id];
-    if(id==null||ids.has(id)) throw new Error('清單缺少識別碼或重複');
+    if((id??null)===null||ids.has(id)) throw new Error('清單缺少識別碼或重複');
     ids.add(id);
     try {
       const value=await call(detail,{...subset(args,detail),[w.foreign]:id});
-      if(value==null) throw new Error('缺少詳細資料');
+      if((value??null)===null) throw new Error('缺少詳細資料');
       items.push({id,source:row,result:value});
     } catch (e) {
       if (!(e instanceof Unavailable)) throw e;

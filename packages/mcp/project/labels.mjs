@@ -10,9 +10,10 @@ const DATA_TEXT={
   recorded:'測試用的資料是從公開來源取得後存下來重放的，不是即時查詢。',
   mixed:'測試用的資料一部分是從公開來源存下來的，一部分是模擬的。'
 };
+export const OFFLINE_SCOPE='未做真實模型測試。只檢查工具能否送出指定查詢，包含模擬失敗的情境，未核對回傳資料的正確性。';
 const MODEL_TEXT={
   measured:'成績是把題目一題一題交給真實的 AI 作答後算出來的。',
-  offline:'未做真實模型測試。成績只代表工具查得到需要的資料，不代表 AI 會用對。'
+  offline:OFFLINE_SCOPE
 };
 
 // Only a tag next to the owner's own reason. The longer text is for tasks without one.

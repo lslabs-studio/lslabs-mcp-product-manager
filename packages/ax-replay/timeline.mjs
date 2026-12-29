@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {argumentsOf} from '../shared.mjs';
-import '../../engine/check.js';
+import './viewer/engine/check.js';
 import {standalone} from '../../scripts/standalone.mjs';
 
 const {example,compare,share,redact}=globalThis.AXReplay;

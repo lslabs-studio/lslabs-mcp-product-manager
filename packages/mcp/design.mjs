@@ -28,10 +28,10 @@ function localRef(doc,v) {
 }
 function parameterDefinition(p,s) {
   if (!['string','number','integer','boolean'].includes(s.type)) return null;
-  if (s.pattern || s.oneOf || s.allOf || s.anyOf || s.exclusiveMinimum!=null || s.exclusiveMaximum!=null) return null;
+  if (s.pattern || s.oneOf || s.allOf || s.anyOf || (s.exclusiveMinimum??null)!==null || (s.exclusiveMaximum??null)!==null) return null;
   const definition={type:s.type,description:tidy(p.description||s.description||p.name)};
   for (const key of ['enum','minimum','maximum','minLength','maxLength','format']) {
-    if (s[key]!=null) definition[key]=s[key];
+    if ((s[key]??null)!==null) definition[key]=s[key];
   }
   return definition;
 }

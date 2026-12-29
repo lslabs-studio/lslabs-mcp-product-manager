@@ -53,7 +53,8 @@ export async function build(source,out,task) {
     const {tools,bundle,...result}=tune(s.tools,config.routing,config.descriptions);
     s.selection=result;
     const changes=tools.flatMap((t,i)=>t.description===s.tools[i].description?[]:[{name:t.name,from:s.tools[i].description,to:t.description}]);
-    await put(join(out,'suggestions.json'),{changes,adopted:false,review:'只做檢索實驗，使用前須核對語意'});
+    await put(join(out,'suggestions.json'),{changes,adopted:false,blocked:result.blocked,
+      review:result.blocked?'驗收題有退步或不確定，請保留原版':'只做檢索實驗，使用前須核對語意'});
     await put(join(out,'routing.json'),result);
     await put(join(out,'discovery.json'),bundle);
   }

@@ -28,8 +28,8 @@ const temporary = t => {
 };
 
 const relock = (card, edit) => {
-  const { lock: _lock, ...extra } = card.x_tso_lint;
-  const next = structuredClone({ ...card, x_tso_lint: extra });
+  const next = structuredClone(card);
+  delete next.x_tso_lint.lock;
   edit(next);
   return lockCard(next);
 };

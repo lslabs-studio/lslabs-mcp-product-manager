@@ -55,7 +55,7 @@ export function replay(row) {
 
 // Compatible with LS-Labs meeting-todos@1. Its snapshots omit completion status.
 function snapshotOK(snapshot) {
-  if (!Array.isArray(snapshot?.tasks) || (snapshot.queue!=null && !Array.isArray(snapshot.queue))) return false;
+  if (!Array.isArray(snapshot?.tasks) || ((snapshot.queue??null)!==null && !Array.isArray(snapshot.queue))) return false;
   const names=snapshot.tasks.map(task=>task?.id);
   return ids(names) && new Set(names).size===names.length;
 }

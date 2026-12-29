@@ -6,8 +6,8 @@ const holding=(scores,selected,reason)=>({label:scores[selected].pass<scores.A.p
 // Without a model the scores only say whether the needed data can be reached, so any gap is a design fault.
 function decideOffline(scores,selected) {
   const {pass,total}=scores[selected];
-  if(pass<total) return holding(scores,selected,'有 '+(total-pass)+' 題需要的資料，這版工具查不到');
-  return {label:selected,hold:false,reason:'題目需要的資料都查得到（'+pass+'/'+total+'），但還沒讓真實的 AI 試用'};
+  if(pass<total) return holding(scores,selected,'有 '+(total-pass)+' 題無法送出全部指定查詢');
+  return {label:selected,hold:false,reason:'都能送出指定查詢（'+pass+'/'+total+'），但還沒讓真實的 AI 試用'};
 }
 
 export function decide(scores,selected,kind='model') {
