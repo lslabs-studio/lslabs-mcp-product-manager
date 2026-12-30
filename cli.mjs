@@ -17,7 +17,10 @@ const labs=[
   '  research https://frankfurter.dev/ --allow-live [--cases FILE] [--out DIR] · Uses network and Claude quota.'
 ];
 const usage=[
-  'MCP Product Manager 0.7.0-rc.1 · node cli.mjs COMMAND',
+  'MCP Product Manager 0.8.0-rc.1 · node cli.mjs COMMAND',
+  '  inspect [DIR] · Find source leads for one useful task. Review the code before choosing.',
+  '  adapt spec.json --out DIR · Wrap reviewed local app code with a Node or Python adapter.',
+  '  prove DIR cases.json [--out report.json] · Exercise generated tools against independent answers.',
   '  connect openapi.json --get OPERATION_ID --out DIR · Generate a local MCP server for a running API.',
   '  connect openapi.json --list · Discover eligible public GET operations without calling them.',
   '  make brief.json --out DIR · Check a local, read-only snapshot over stdio.',
@@ -31,10 +34,13 @@ const usage=[
 async function main([cmd=full?'demo':'help',...args]) {
   if(['help','--help','-h'].includes(cmd)) {console.log(usage);return;}
   if(cmd==='connect') return connect(args);
+  if(cmd==='inspect') return (await import('./packages/mcp/inspect.mjs')).inspect(args);
+  if(cmd==='adapt') return (await import('./packages/mcp/adapt.mjs')).adapt(args);
+  if(cmd==='prove') return (await import('./packages/mcp/prove.mjs')).prove(args);
   if(cmd==='make') return make(args);
   if(cmd==='tso') {process.exitCode=runTso(args);return;}
   if(isProjectCommand(cmd)) return runProjectCommand(cmd,args);
-  if(!full) throw new Error('This Skill includes connect, make, tso and the guided workflow. For labs use the full package.');
+  if(!full) throw new Error('This Skill includes inspect, adapt, prove, connect, make, tso and the guided workflow. For labs use the full package.');
   const {runLab}=await import('./packages/labs.mjs');
   return runLab(cmd,args);
 }

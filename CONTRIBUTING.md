@@ -1,10 +1,14 @@
-# Contribute a repeatable agent failure
+# Contributing to MCP Product Manager
+
+For an app integration, start with a small piece of working code and a task someone needs. Include an independent example from a native call or upstream test. Check the installed Skill against the same behavior through MCP. Explain any public data or side effects and what must stay private.
+
+## Reporting an agent failure
 
 A small counterexample with a known answer is a valuable contribution. Start with the [retry example](examples/lab/order.json). Start with one intent. Record what the customer approved, what was attempted, what the backend stored and what existed when the agent replied. Add a passing twin that changes one condition. Keep product-specific checks separate from the timeline. For design work include the fixture, a development set and genuinely separate test cases.
 
 ## Reproduce locally
 
-Use a source checkout, Node.js 22.x (at least 22.13) or 24+, and npm. Only development checks need the pinned dependencies. Both runtime packages work with Node alone.
+Use a source checkout, Node.js 22.x (at least 22.13) or 24+, npm and Python 3.13 for the adapter tests. Only development checks need the pinned npm dependencies. Generated integrations also need their application and runtime.
 
 ```sh
 npm ci --ignore-scripts --no-audit

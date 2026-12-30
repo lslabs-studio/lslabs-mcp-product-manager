@@ -1,7 +1,7 @@
 {
   "workspaces": {
     ".": {
-      "entry": ["test/*.test.mjs"],
+      "entry": ["test/*.test.mjs", "examples/counter/bridge.mjs"],
       "project": ["**/*.{mjs,js}"]
     },
     "packages/ax-replay": {

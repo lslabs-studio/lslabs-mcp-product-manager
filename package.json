@@ -1,7 +1,7 @@
 {
   "name": "lslabs-mcp-product-manager",
-  "version": "0.7.0-rc.1",
-  "description": "Turn a read-only service or a public data snapshot into a local MCP server and verify tool calls.",
+  "version": "0.8.0-rc.1",
+  "description": "Find a useful task in an app, wrap its code or API as a local MCP server and check real tool calls.",
   "keywords": [
     "mcp",
     "model-context-protocol",
@@ -75,6 +75,8 @@
     "packages/mcp/tso-lint/lib",
     "packages/mcp/tso-lint/examples/discovery",
     "packages/mcp/tso-lint/examples/parcel",
+    "examples/counter/*.mjs",
+    "examples/counter/*.json",
     "examples/studio.json",
     "examples/service/app.mjs",
     "examples/service/openapi.json",

@@ -1,0 +1,16 @@
+{
+  "adapter": "bridge.mjs",
+  "tools": [{
+    "name": "plan_cartons",
+    "description": "Calculate how many cartons an order needs and how many units are in a partly filled carton. No order is placed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "units": {"type": "integer", "minimum": 0, "maximum": 1000000},
+        "packSize": {"type": "integer", "minimum": 1, "maximum": 1000}
+      },
+      "required": ["units", "packSize"],
+      "additionalProperties": false
+    }
+  }]
+}

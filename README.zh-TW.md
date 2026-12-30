@@ -2,9 +2,37 @@
 
 [English](README.md) · **繁體中文** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-**讓 AI 能使用你的產品。** 例如，顧客問一款茶現在賣多少錢，AI 可以用商品編號查你的系統。你決定開放哪些查詢，資料仍由自己的應用程式提供。
+**讓 AI 讀懂你的專案，挑出值得開放的功能，做成本機 MCP 伺服器，再實際呼叫給你看。無須準備 OpenAPI。**
 
-## 一行指令，把既有 API 轉成 MCP 伺服器
+## 在你的專案安裝 Skill
+
+需要 Node.js 22.x（至少 22.13）或 24 以上與 npm。下方會下載 GitHub 的 main 分支。若要用指定版本，在你的專案執行 `node /path/to/cli.mjs install --to .agents/skills`，路徑指向該版本。Claude Code 請改用 `.claude/skills`。
+
+```sh
+npx --yes --ignore-scripts https://codeload.github.com/lslabs-studio/lslabs-mcp-product-manager/tar.gz/main install --to .agents/skills
+```
+
+用能讀寫檔案與執行指令的 AI 程式助手開啟專案，選取剛裝好的 Skill，說一句話就能開始。
+
+> 幫我讀懂這個專案，判斷哪些功能最適合開放給 AI，直接做成能用的 MCP，並實測給我看。
+
+AI 會從原始碼和測試比較候選功能，寫好串接程式，在專案裡留下取捨理由、用戶端設定檔與可重跑的測試。安裝動作本身不會啟動 AI 或替你註冊伺服器。
+
+[五個無 OpenAPI 專案的盲測紀錄](docs/field-test.md)
+
+## 沒有網路服務也可以試
+
+在本倉儲根目錄執行內附範例。轉接程式會呼叫原有裝箱函式，13 件商品每箱裝 6 件，需要 3 箱。
+
+```sh
+node cli.mjs inspect examples/counter
+node cli.mjs adapt examples/counter/spec.json --out cartons
+node cli.mjs prove cartons examples/counter/cases.json --out checks.json
+```
+
+`inspect` 提供檔案與行號等線索。AI 負責判斷、撰寫轉接程式和準備預期答案。`adapt` 產生的工具會以你的系統權限執行經檢視的 Node 或 Python 程式。其他語言要有可用的建置環境或輔助程式。`prove` 透過 MCP 比對完整答案。詳見[轉接指南](guide/adapter.md)。
+
+## 已有公開 API 時
 
 在放有 OpenAPI 3 JSON 檔案的資料夾執行，把 `getProduct` 換成你想開放的公開 GET 操作的 `operationId`。需要 Node.js 22.x（至少 22.13）或 24 以上及 npm。這行指令會從 GitHub 下載工具，在新目錄產生本機 stdio 伺服器。
 
@@ -13,18 +41,6 @@ npx --yes --ignore-scripts https://codeload.github.com/lslabs-studio/lslabs-mcp-
 ```
 
 文件需有一個公開 HTTPS 服務網址，也可以加上 `--base https://api.example.com/v1` 並換成你的 API 位址。目前支援 OpenAPI 3.0 和 3.1 的部分格式，路徑與查詢參數限單一值。先看 `product-mcp/tools.json` 和服務網址，再依 `product-mcp/client.local.json` 設定 MCP 用戶端。用戶端會啟動伺服器，每次呼叫都向 API 查詢。產生檔案不會自動註冊，也還沒驗證服務是否可用。只開放可公開的 JSON，限免登入、無寫入操作。
-
-## 想直接交給 AI 助手？
-
-在你的專案目錄執行以下指令即可安裝 Skill。Claude Code 使用者把最後的目錄換成 `.claude/skills`。安裝不會變更 MCP 用戶端設定。
-
-```sh
-npx --yes --ignore-scripts https://codeload.github.com/lslabs-studio/lslabs-mcp-product-manager/tar.gz/main install --to .agents/skills
-```
-
-> 讀我的應用程式 API 定義，挑一個顧客最需要的公開查詢，做成 MCP。實際查一筆商品，再試一個查不到的編號給我看。不要開放修改或訂位。
-
-沒有 OpenAPI 檔案時，助手可以從已確認的公開路由和測試整理出最小規格。指令本身需要這份規格。助手可用 `connect openapi.json --list` 列出支援的操作。手邊只有商品資料時，可用下方的靜態查詢流程。
 
 ## 試試每次查詢都會更新的商品資料
 
@@ -37,7 +53,7 @@ node live/verify.mjs getProduct '{"sku":"tea"}'
 
 重跑最後一行，茶的價格維持 180，`revision` 每次增加。按 Ctrl+C 關閉範例服務。允許本機連線的選項僅供這次練習。要查看自己的 API 有哪些查詢可用，執行 `node cli.mjs connect openapi.json --list`。
 
-## 還沒有 API？
+## 手上只有公開資料表時
 
 把公開課表交給 AI 助手，請它做一個只能查課、不能訂位的工具，再試查沒有課的日期。以下指令可在原始碼根目錄離線執行。
 
@@ -68,7 +84,7 @@ npm pack --offline --ignore-scripts --workspace @lslabs-studio/tso-lint
 
 這行只打包 [tso-lint](packages/mcp/tso-lint/README.md)。在另一個專案用 `npm install --offline --ignore-scripts --no-audit /path/to/archive.tgz` 安裝本機壓縮檔，再跑 `npm exec --offline -- tso-lint diff`。不必等 npm 上架。
 
-只裝 Skill 請用 `node cli.mjs install --to ../my-skills`。會複製 `connect`、`make`、`tso` 與引導流程，不會註冊用戶端。[進階實驗](docs/study.md) 採繁體中文引導，分開練習題與封存驗收題。內建真實模型測試只支援 Claude Code，須有支援的訂閱並事先同意使用額度。
+只裝 Skill 請用 `node cli.mjs install --to ../my-skills`。會複製 `inspect` / `adapt` / `prove` / `connect`、`make`、`tso` 與引導流程，不會註冊用戶端。[進階實驗](docs/study.md) 採繁體中文引導，分開練習題與封存驗收題。內建真實模型測試只支援 Claude Code，須有支援的訂閱並事先同意使用額度。
 
 完整原始碼與根目錄 `npm pack` 另含本機 [AX Replay 與 Checkout Lab 範例](EXAMPLES.md)。`research` 僅支援 Frankfurter，必須明確加上 `--allow-live`。啟用網路或模型前先讀[資料邊界](SECURITY.md)。
 

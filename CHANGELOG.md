@@ -1,5 +1,11 @@
 # MCP Product Manager changes
 
+## 0.8.0-rc.1 · local candidate
+
+- Start the installed Skill in the application directory. The agent evaluates tasks from source and tests, implements one and hands off a reproducible local integration. The previous experiment workflow is available in [the study guide](guide/study.md).
+- Find source locations with `inspect`. Use `adapt` with a reviewed Node or Python bridge to invoke real application code without an OpenAPI document. Existing public GET integrations and table snapshots remain available.
+- Use `prove` to compare complete results over stdio with independently derived cases and check rejection of unexpected parameters. A passing case does not establish real-world tool selection.
+
 ## 0.7.0-rc.1 · local candidate
 
 - Generate a local stdio server from selected OpenAPI GET operations with `connect`. Check the tool list offline or explicitly call the service with the generated verifier.

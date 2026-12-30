@@ -175,7 +175,7 @@ export function page(report) {
   const {product,task,design,tools,at}=report,name=product.name||'你的產品';
   return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(name)}\u3000AI 工具設計報告</title><style>${STYLE}</style></head><body><main>
-<header><b>${escape(name)}</b><span>${escape(at.slice(0,10))}\u3000MCP Product Manager 0.7.0-rc.1</span></header>
+<header><b>${escape(name)}</b><span>${escape(at.slice(0,10))}\u3000MCP Product Manager 0.8.0-rc.1</span></header>
 <h1>先讓 AI 幫客人回答「${escape(task.title)}」</h1>
 ${verdict(report)}
 <h2>AI 會拿到什麼工具？</h2><p>${escape(design)} 版共有 ${tools.length} 個工具。下面的說明就是 AI 會讀到的內容。</p>${tools.map(toolCard).join('')}
