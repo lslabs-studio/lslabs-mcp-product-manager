@@ -24,7 +24,7 @@ npx --yes --ignore-scripts https://codeload.github.com/lslabs-studio/lslabs-mcp-
 
 > Read my app's API definition. Pick one useful public query, turn it into MCP, and show me a real response and a missing item. Leave all changes and bookings out.
 
-The assistant can use `connect openapi.json --list` to find eligible operations. If you only have product data, use the snapshot workflow below.
+If the app has no OpenAPI file, the assistant can draft one from a documented public route and its tests. The CLI itself needs a supported contract. The assistant can use `connect openapi.json --list` to find eligible operations. If you only have product data, use the snapshot workflow below.
 
 ## Check that calls reach the running app
 

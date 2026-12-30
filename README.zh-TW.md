@@ -24,7 +24,7 @@ npx --yes --ignore-scripts https://codeload.github.com/lslabs-studio/lslabs-mcp-
 
 > 讀我的應用程式 API 定義，挑一個顧客最需要的公開查詢，做成 MCP。實際查一筆商品，再試一個查不到的編號給我看。不要開放修改或訂位。
 
-助手可用 `connect openapi.json --list` 列出支援的操作。手邊只有商品資料時，可用下方的靜態查詢流程。
+沒有 OpenAPI 檔案時，助手可以從已確認的公開路由和測試整理出最小規格。指令本身需要這份規格。助手可用 `connect openapi.json --list` 列出支援的操作。手邊只有商品資料時，可用下方的靜態查詢流程。
 
 ## 試試每次查詢都會更新的商品資料
 
