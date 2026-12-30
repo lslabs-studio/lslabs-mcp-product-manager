@@ -30,7 +30,7 @@ const redirects=new Set([301,302,303,307,308]);
 async function get(url,signal,{transport=request,json=false}={}) {
   return new Promise((resolve,reject)=>{
     const options={agent:false,lookup:publicLookup,family:4,signal,
-      headers:{'user-agent':'lslabs-mcp-product-manager/0.7.0-rc.1','accept':json?'application/json':'application/json,text/html,text/plain'}};
+      headers:{'user-agent':'lslabs-mcp-product-manager/0.8.0-rc.1','accept':json?'application/json':'application/json,text/html,text/plain'}};
     const req=transport(url,options,res=>{
       const status=res.statusCode;
       if (!json && redirects.has(status) && res.headers.location) {

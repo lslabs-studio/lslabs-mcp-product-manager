@@ -1,0 +1,8 @@
+{
+  "mode": "adapter",
+  "cases": [
+    {"name":"plan_cartons","arguments":{"units":13,"packSize":6},"expected":{"cartons":3,"looseUnits":1}},
+    {"name":"plan_cartons","arguments":{"units":12,"packSize":6},"expected":{"cartons":2,"looseUnits":0}},
+    {"name":"plan_cartons","arguments":{"units":0,"packSize":6},"expected":{"cartons":0,"looseUnits":0}}
+  ]
+}

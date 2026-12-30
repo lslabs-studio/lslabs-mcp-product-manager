@@ -81,7 +81,7 @@ async function handle(msg) {
   if(method==='ping') return response(id,{});
   if(method==='initialize') return response(id,{
     protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],
-    capabilities:{tools:{}},serverInfo:{name:'lslabs-mcp-product-manager-'+mode,version:'0.7.0-rc.1'},
+    capabilities:{tools:{}},serverInfo:{name:'lslabs-mcp-product-manager-'+mode,version:'0.8.0-rc.1'},
     instructions:instructions()
   });
   if(!initialized) return error(id,-32002,'Server not initialized');

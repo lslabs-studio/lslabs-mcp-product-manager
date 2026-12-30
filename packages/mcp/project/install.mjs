@@ -10,11 +10,12 @@ const under=(dir,files)=>files.map(file=>join(dir,file));
 const FILES=[
   'SKILL.md','LICENSE','agents/openai.yaml','cli.mjs','packages/shared.mjs','examples/studio.json',
   ...under('examples/service',['app.mjs','openapi.json']),
-  ...under('guide',['make.md','glossary.md','formats.md','journey.md']),
+  ...under('examples/counter',['app.mjs','bridge.mjs','spec.json','cases.json']),
+  ...under('guide',['adapter.md','study.md','make.md','glossary.md','formats.md','journey.md']),
   ...under('examples/yoga-studio',['project.json','tasks.json','cases.json','fixtures.json','operations.json',
     'designs/A.json','designs/B.json','sources/owner-notes.txt']),
-  ...under('packages/mcp',['connect.mjs','design.mjs','discovery.mjs','make.mjs','prompts.mjs','source.mjs','runtime-files.mjs',
-    'runtime/engine.mjs','runtime/http.mjs','runtime/server.mjs','runtime/quote.mjs',
+  ...under('packages/mcp',['inspect.mjs','adapt.mjs','prove.mjs','connect.mjs','design.mjs','discovery.mjs','make.mjs','prompts.mjs','source.mjs','runtime-files.mjs',
+    'runtime/adapter.mjs','runtime/engine.mjs','runtime/http.mjs','runtime/server.mjs','runtime/quote.mjs',
     'research/claude-cli.mjs','research/delivery-verify.mjs','research/model.mjs','research/service-verify.mjs','research/wire.mjs']),
   ...under('packages/mcp/project',[
     'budget','capture','catalog','checks-cases','checks-designs','checks-runs','checks-tasks','checks',

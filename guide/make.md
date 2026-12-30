@@ -6,7 +6,7 @@ Use the routes, handlers and tests in the user's project. Start from the custome
 
 If the app ships a suitable OpenAPI definition, use it directly with `connect`. Otherwise, when the route and data policy are clear, write the smallest supported OpenAPI 3.0 or 3.1 JSON contract in the output workspace yourself. Record the source locations alongside it. Copy the exact GET path and base path, name the operation after the customer task, declare each path and query parameter with its scalar type, and describe the `200` JSON response from the actual handler and tests. Do not invent a deployment URL, omit an authentication requirement, or assume that a response schema removes private fields. The whole JSON response goes to the client.
 
-List operations first. Generate only the selected tool. Exercise a local test service you control with an explicit loopback base and `--allow-local`, or use an authorized public HTTPS origin. Compare the actual reply to an independent expected value. A fixture only verifies that fixture. If the app has no supported HTTP route, explain what is missing and offer the snapshot path below.
+List operations first. Generate only the selected tool. Exercise a local test service you control with an explicit loopback base and `--allow-local`, or use an authorized public HTTPS origin. Compare the actual reply to an independent expected value. A fixture only verifies that fixture. If the app has no supported HTTP route, first try [a local adapter](adapter.md). Use a snapshot only when the task actually calls for static data or no working integration can be built.
 
 ## When the user hands you public data
 

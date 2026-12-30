@@ -113,6 +113,6 @@ ${rounds(report)}
 <p><a href="${escape(info.site)}">產品首頁</a> → <a href="${escape(info.documents)}">OpenAPI ${escape(info.version)}</a> → ${info.operations.length} 項操作中選取單日匯率，另用清單端點核對。此配接器與合成題庫由工程端預先準備。</p>
 <p>比較使用同一批封存回覆。交付的伺服器另經 MCP 連線重查，${verified}/${live.length} 筆與封存值相符。兩個端點來自同一供應商。</p>
 <p class="note">${escape(models)} · ${usage.length} 次模型請求，含設計與開發。工具由程式透過 MCP stdio 代為執行。不同版本共用相同合成題，批次內及重跑結果可能相關。此測試未涵蓋其他產品或真實客戶流量。</p>
-<footer><a href="evidence.json">下載逐次紀錄與來源</a><a href="checks.json">查看回歸測試</a><span>LS-Labs\u3000/\u3000MCP Product Manager 0.7.0-rc.1</span></footer>
+<footer><a href="evidence.json">下載逐次紀錄與來源</a><a href="checks.json">查看回歸測試</a><span>LS-Labs\u3000/\u3000MCP Product Manager 0.8.0-rc.1</span></footer>
 </main></html>`;
 }
