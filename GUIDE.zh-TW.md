@@ -1,6 +1,6 @@
 # MCP Product Manager
 
-**先找出哪些問法會因工具說明改版而漏接，再用預期資料核對本機 MCP 的回覆。** `node cli.mjs tso diff` 用字詞重疊比較工具清單。要知道模型實際怎麼選，需另行記錄或實測。
+**先讓 AI 能查你的產品，再確認查到的資料對不對。** 有 API 時，請從[單行指令或安裝 Skill](README.zh-TW.md)開始。`connect` 每次呼叫都會讀取服務，`make` 則適合以下只有課表的情況。已經有工具時才需要用 `tso diff` 比對工具說明。
 
 [英文首頁](README.md) · [範例課表](examples/studio.json) · [回報沒接到的問法](CONTRIBUTING.md)
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "MCP Product Manager"
-  short_description: "比較 MCP 工具清單，核對本機查詢結果與已記錄的選用行為"
-  default_prompt: "用 $lslabs-mcp-product-manager 為一項唯讀查詢準備測試資料，實際啟動 MCP 核對回覆，並列出字詞比對漏接的題目。"
+  short_description: "把既有服務或公開資料做成 MCP，實際呼叫工具並核對結果"
+  default_prompt: "用 $lslabs-mcp-product-manager 檢視我的產品，挑出一個顧客最需要的唯讀功能，做成 MCP 並實際驗證。"

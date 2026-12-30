@@ -6,12 +6,15 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {PACK,temporary} from './project-helpers.mjs';
 
-test('translations use the same offline commands and show how to package the standalone CLI',async()=>{
+test('translations start with service conversion and keep the Skill, offline and lint commands in sync',async()=>{
   const commands=async suffix=>{
     const readme=await readFile(join(PACK,'README'+suffix+'.md'),'utf8');
     return [...readme.matchAll(/^`{3}sh\r?\n([\s\S]*?)`{3}/gm)].map(([,block])=>block.trim());
   };
   const primary=await commands('');
+  const launch='npx --yes --ignore-scripts https://codeload.github.com/lslabs-studio/lslabs-mcp-product-manager/tar.gz/main';
+  assert.equal(primary[0],launch+' connect openapi.json --get getProduct --out product-mcp');
+  assert.ok(primary.includes(launch+' install --to .agents/skills'));
   assert.match(primary.join('\n'),/npm pack .*@lslabs-studio\/tso-lint/);
   assert.match(primary.join('\n'),/node cli.mjs tso diff/);
   for(const suffix of ['.ja','.zh-TW','.zh-CN']) assert.deepEqual(await commands(suffix),primary);
