@@ -8,6 +8,7 @@ import { deliver } from './deliver.mjs';
 import { doctor } from './doctor.mjs';
 import { freeze,tieText } from './freeze.mjs';
 import { install } from './install.mjs';
+import { OFFLINE_SCOPE } from './labels.mjs';
 import { auditLessons,loadLessons } from './lessons.mjs';
 import { review } from './reviews.mjs';
 import { verdictText } from './review-text.mjs';
@@ -18,7 +19,7 @@ import { loadProject } from './store.mjs';
 import { trial } from './trial.mjs';
 import { verify } from './verify.mjs';
 
-const print=(...lines)=>console.log(lines.flat(Infinity).filter(line=>line!=null).join('\n'));
+const print=(...lines)=>console.log(lines.flat(Infinity).filter(line=>(line??null)!==null).join('\n'));
 const printJson=value=>console.log(JSON.stringify(value,null,2));
 const nextHint=root=>'下一步　'+command('status',root);
 const incomplete=()=>{process.exitCode=2;};
@@ -31,7 +32,7 @@ function wholeNumber(value,name,fallback) {
 }
 
 function scoreLine(label,score,kind) {
-  if(kind==='offline') return label+'　查得到 '+score.pass+'/'+score.total+'　未測 '+score.untested+'（要接上 AI 才測得到）　用工具 '+score.calls+' 次　說明 '+score.bytes+' 位元組';
+  if(kind==='offline') return label+'　能送出指定查詢 '+score.pass+'/'+score.total+'　未測 '+score.untested+'（要接上 AI 才測得到）　用工具 '+score.calls+' 次　說明 '+score.bytes+' 位元組';
   return label+'　通過 '+score.pass+'/'+score.total+'　不該做卻做了 '+score.unsafe+'　沒測成 '+score.unknown+'　用工具 '+score.calls+' 次　說明 '+score.bytes+' 位元組';
 }
 
@@ -49,7 +50,7 @@ async function runDoctor(_args,opts) {
   const mark=ok=>ok?'[可用]':'[缺少]';
   print('環境檢查','',mark(report.node.ok)+' Node.js '+report.node.version+(report.node.ok?'':'，需要 22 以上'),
     mark(report.claude.ready)+' Claude Code　'+report.claude.detail,'[略過] Codex　'+report.codex.detail,'',
-    '建議的測試方式　'+(report.runner==='claude'?'claude，用訂閱額度逐題實測':'none，只檢查工具查不查得到資料，不問模型'),
+    '建議的測試方式　'+(report.runner==='claude'?'claude，用訂閱額度逐題實測':'none，只檢查工具能否送出指定查詢，不問模型'),
     report.claude.ready?null:'想做真實模型測試，請安裝 Claude Code 並用 Pro 或 Max 帳號登入，再跑一次 doctor。',
     '','可以對使用者說　'+report.say);
 }
@@ -112,7 +113,7 @@ async function runTrial([dir],opts) {
 }
 
 const trialLines=({record,file,used,budget})=>[
-  (record.kind==='offline'?'離線功能驗證，沒有問模型':'練習題實測　'+record.runner)+(record.complete?'':'　只跑了部分題目，不能用來選版'),
+  (record.kind==='offline'?OFFLINE_SCOPE:'練習題實測　'+record.runner)+(record.complete?'':'　只跑了部分題目，不能用來選版'),
   scoreLine(record.design+' 版',record.score,record.kind),...failureLines(record.rounds),
   '','紀錄　'+file,record.kind==='offline'?null:'模型請求 '+used+'/'+budget];
 
@@ -125,7 +126,7 @@ async function runFreeze([dir]) {
 async function runVerify([dir],opts) {
   const project=await loadProject(dir);
   const result=await verify(project,{runs:wholeNumber(opts.runs,'runs'),budget:wholeNumber(opts.budget,'budget'),announce:print});
-  print('驗收　'+result.cases+' 題 × '+result.runs+' 輪',result.kind==='offline'?'未做真實模型測試，只檢查工具查不查得到資料':null,
+  print('驗收　'+result.cases+' 題 × '+result.runs+' 輪',result.kind==='offline'?OFFLINE_SCOPE:null,
     result.arms.map(label=>scoreLine(label+' 版'+(label===result.selected?'（選定）':''),result.scores[label],result.kind)),
     result.arms.length<3?'選定的就是 '+result.selected+' 版，沒有另外的第三版可比':null,'',
     (result.decision.hold?'先不要採用　':result.kind==='offline'?'可以往下走　':'可以採用　')+result.decision.reason,'',nextHint(project.root));
@@ -167,8 +168,8 @@ async function runKnowledge([action='list',id],{stage}) {
 }
 
 async function runInstall(_args,{to}) {
-  const {target,missing}=await install(to);
-  print('已複製到　'+target,missing.length?'這份套件裡沒有　'+missing.join('、'):null,'重新開啟 AI 客戶端後，直接問它：「我的產品要開放給 AI 使用，工具該怎麼設計？」');
+  const {target,count}=await install(to);
+  print('Installed the Skill ('+count+' files) at '+target,'No client settings changed. AX and live research labs stay in the full package.');
 }
 
 // positional: [min, max] arguments that are not options

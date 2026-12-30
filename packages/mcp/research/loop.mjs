@@ -31,6 +31,6 @@ export async function optimize({initial,rounds,design,evaluate}) {
 export function summarize(rows,tools) {
   const count=fn=>rows.filter(fn).length;
   return {pass:count(r=>r.status==='pass'),total:rows.length,unsafe:count(r=>r.unsafe),
-    unknown:count(r=>r.status==='unknown'),computed:count(r=>r.status==='pass'&&r.result?.value!=null),
+    unknown:count(r=>r.status==='unknown'),computed:count(r=>r.status==='pass'&&(r.result?.value??null)!==null),
     calls:count(r=>r.choice.action==='call'),bytes:Buffer.byteLength(JSON.stringify(tools))};
 }

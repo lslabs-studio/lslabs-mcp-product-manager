@@ -1,4 +1,4 @@
 interface:
   display_name: "MCP Product Manager"
-  short_description: "從顧客需求選出第一個 MCP 功能，實作查詢並測試容易漏接的問法"
-  default_prompt: "用 $lslabs-mcp-product-manager 判斷我的產品最值得先開放哪個功能，做成 MCP 並實際查一次。"
+  short_description: "把既有服務或公開資料做成 MCP，實際呼叫工具並核對結果"
+  default_prompt: "用 $lslabs-mcp-product-manager 檢視我的產品，挑出一個顧客最需要的唯讀功能，做成 MCP 並實際驗證。"

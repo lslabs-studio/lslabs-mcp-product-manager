@@ -20,7 +20,7 @@ if(process.argv.includes('--config')) {
       const {mode,...data}=result?.structuredContent??{};
       const same=Object.hasOwn(expected,'error')
         ? result?.isError===true && result.content?.[0]?.text===expected.error
-        : result?.isError!==true && result?.structuredContent!=null && isDeepStrictEqual(data,expected.data);
+        : result?.isError!==true && (result?.structuredContent??null)!==null && isDeepStrictEqual(data,expected.data);
       if(same) passed++;
       console.log((same?'相符　':'不符　')+id+'　'+params.name+(mode?'　'+mode:''));
     }

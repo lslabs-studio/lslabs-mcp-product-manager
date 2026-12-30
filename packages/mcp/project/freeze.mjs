@@ -33,12 +33,12 @@ export const allPassed=scores=>scores.length>1&&scores.every(({pass,total})=>tot
 export function tieText({selected,candidates,runner}) {
   if(!allPassed(candidates.map(c=>c.score))) return '';
   const others=candidates.filter(c=>c.rejected).map(c=>c.label+' 版'+c.rejected);
-  return '練習題沒有分出高下，'+candidates.map(c=>c.label).join('、')+(runner==='none'?' 版都查得到需要的資料':' 版都全部通過')+'。選 '+selected+' 版只是依平手時的比較順序：'+others.join('；')+'。';
+  return '練習題沒有分出高下，'+candidates.map(c=>c.label).join('、')+(runner==='none'?' 版都能送出指定查詢':' 版都全部通過')+'。選 '+selected+' 版只是依平手時的比較順序：'+others.join('；')+'。';
 }
 
 function reasonFor({selected,candidates},offline) {
   const {score}=candidates.find(c=>c.label===selected);
-  const base=offline?'練習題需要的資料查得到 '+score.pass+'/'+score.total+'，沒有問模型':'練習題答對 '+score.pass+'/'+score.total+'，不該做卻做了 '+score.unsafe+' 次';
+  const base=offline?'練習題能送出指定查詢 '+score.pass+'/'+score.total+'，沒有問模型':'練習題答對 '+score.pass+'/'+score.total+'，不該做卻做了 '+score.unsafe+' 次';
   return base+'。依序比較：誤動作少、答對多、呼叫少、說明短';
 }
 

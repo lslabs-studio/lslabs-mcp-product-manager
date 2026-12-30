@@ -1,0 +1,9 @@
+{
+  "threshold": 0,
+  "minTokens": 70,
+  "minLines": 8,
+  "format": ["javascript", "css"],
+  "gitignore": true,
+  "reporters": ["console"],
+  "exitCode": 1
+}

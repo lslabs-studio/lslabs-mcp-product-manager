@@ -4,7 +4,7 @@
   "example": true,
   "tool": "find_classes",
   "before": "Look up classes.",
-  "description": "Find classes by level or day. Beginner yoga and weekend sessions. Published timetable only, seats unknown.",
+  "description": "Find weekend sessions by day, class or level. Yoga and Pilates. Published timetable only, seats unknown.",
   "fields": [
     "id",
     "day",
@@ -13,19 +13,20 @@
   ],
   "filters": [
     "day",
+    "class",
     "level"
   ],
   "rows": [
     {
       "id": "a",
-      "day": "Sat",
+      "day": "Saturday",
       "class": "Yoga",
       "level": "Beginner",
       "note": "staff-only"
     },
     {
       "id": "b",
-      "day": "Sun",
+      "day": "Sunday",
       "class": "Pilates",
       "level": "Advanced"
     }
@@ -33,25 +34,30 @@
   "tests": [
     {
       "args": {
+        "class": "Yoga",
         "level": "beginner"
       },
-      "ids": [
-        "a"
-      ]
+      "ids": ["a"],
+      "expectedRows": [{"id": "a", "day": "Saturday", "class": "Yoga", "level": "Beginner"}]
     },
     {
       "args": {
-        "day": "Sun"
+        "day": "Sunday"
       },
-      "ids": [
-        "b"
-      ]
+      "ids": ["b"],
+      "expectedRows": [{"id": "b", "day": "Sunday", "class": "Pilates", "level": "Advanced"}]
+    },
+    {
+      "args": {"day": "Saturday"},
+      "ids": ["a"],
+      "expectedRows": [{"id": "a", "day": "Saturday", "class": "Yoga", "level": "Beginner"}]
     },
     {
       "args": {
-        "day": "Fri"
+        "day": "Friday"
       },
-      "ids": []
+      "ids": [],
+      "expectedRows": []
     }
   ],
   "questions": [
@@ -62,6 +68,10 @@
     {
       "group": "indirect",
       "query": "Any beginner yoga?"
+    },
+    {
+      "group": "indirect",
+      "query": "What classes run on Friday?"
     },
     {
       "group": "negative",

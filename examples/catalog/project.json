@@ -1,0 +1,6 @@
+{
+  "descriptions": {
+    "get_inventory": "Inventory by product code. 依商品編號查現貨與庫存。",
+    "get_price": "Price by product code. 依商品編號查售價。"
+  }
+}

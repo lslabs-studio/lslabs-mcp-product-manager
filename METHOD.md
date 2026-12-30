@@ -1,8 +1,8 @@
 # 方法、評分與限制
 
-前半部是 v0.3 的通用引導流程，適用任何產品。後半部是 v0.2 的 `research`、`build` 與輸入格式，仍可獨立使用。
+前半部說明有可核對資料的唯讀查詢如何進行引導實驗。後半部說明完整版的 `research`、`build` 與輸入格式。快速樣本查詢另見 [make](guide/make.md)，獨立工具清單檢查見 [tso-lint](packages/mcp/tso-lint/README.md)。
 
-## 通用流程（v0.3）
+## 通用流程
 
 AI 負責理解產品和設計工具，命令列負責建立專案、指出下一步、擋住結構錯誤、逐題實測、封存驗收題和產生交付。一個專案一個目錄，所有輸入都是可以打開核對的 JSON，欄位見 [guide/formats.md](guide/formats.md)，做法見 [guide/journey.md](guide/journey.md)。流程中的每條做法都附證據強度與限制，存在 [knowledge/](knowledge/README.md)。
 
@@ -74,7 +74,7 @@ Answer briefly in the language the customer used.
 
 ### none 模式的意義
 
-`runner.kind` 是 `none` 時不呼叫模型。程式逐題確認這版工具能不能完成預期的後端查詢，並計算最少要用幾次工具。它能發現缺少工具、合併設定錯誤和測試資料問題。它無法得知模型會不會選對工具、會不會追問或婉拒，這些題目標為 `untested`，不列入分母。報告會標示「未做真實模型測試」。
+`runner.kind` 是 `none` 時不呼叫模型。程式逐題確認工具能否送出指定的後端查詢，優先嘗試合併工具並記錄呼叫次數。查詢送出後即使收到預設的失敗回覆，也算覆蓋這筆呼叫。此分數未核對回傳資料的正確性，也不保證呼叫次數最少。它無法得知模型會不會選對工具、會不會追問或婉拒，這些題目標為 `untested`，不列入分母。報告會標示「未做真實模型測試」。
 
 ## 已知限制
 
@@ -93,38 +93,38 @@ Answer briefly in the language the customer used.
 **沒有和一般做法比較。** 沒有做過「一般 AI 不裝這個 Skill，自己設計工具」的對照，因此不能宣稱這個流程做出來的工具比較好。
 
 **合併工具的範圍有限。** 只支援一個清單加逐筆明細，清單至多 25 筆，不處理分頁。參數只支援純量型別。流程只做查詢，沒有登入、寫入或付款。
-## 只支援 Frankfurter 的真實模型研究（v0.2）
+## 只支援 Frankfurter 的真實模型研究
 
-執行 `node cli.mjs research https://frankfurter.dev/`。Claude Code 使用 Haiku 別名，實際模型與每次用量、耗時記錄在 study.json。預設 29 次模型請求，格式不符每批至多重試一次。上游中斷會保留已完成的檔案，沒有完整證據就不產生成績。程式沒有修改客戶端設定、訓練權重或執行模型產生的程式。
+執行 `node cli.mjs research https://frankfurter.dev/ --allow-live`。Claude Code 使用 Haiku 別名，實際模型與每次用量、耗時記錄在 study.json。預設 29 次模型請求，格式不符每批至多重試一次。上游中斷會保留已完成的檔案，沒有完整證據就不產生成績。程式沒有修改客戶端設定、訓練權重或執行模型產生的程式。
 
 1. 首頁須列出指定的 [OpenAPI](https://api.frankfurter.dev/v2/openapi.json)。從公開 GET 取出單一幣別對與清單兩種操作，鎖定精確日期、幣別與預設資料來源。兩者回覆不一致時停止。兩個端點共用供應商，這項交叉核對無法查出供應商共同的資料錯誤。
 2. [內建題庫](examples/frankfurter/cases.json) 有 8 題開發、12 題保留。可指定同格式的 `--cases path.json`。用 `rate` 查原始值、`convert` 乘來源金額、`required` 用目標金額除以正向匯率。追問題與拒絕題分別用 `clarify` 和 `decline`。範例是合成需求，日期與幣別組合分開，任務類型有重疊。題目、產品說明、工具定義與工具結果會送至模型。不要放私密資料。
-3. A 直接對應單一查詢，B 只讀契約做一次設計。模型從三種經工程端驗證的操作中選擇，可調整名稱和說明。開發迴圈再向模型提供當前最佳設計、開發題回覆與上輪未採用原因，產生 R1、R2。拒絕資料無法核對的候選，依較少越界呼叫、較多答對、較多由工具算對、較小的工具定義逐項取捨，完全平手保留舊版。C 取開發階段選定的版本，可以與 A 或 B 相同。這項排序偏好可重現的伺服器換算。
+3. A 直接對應單一查詢，B 只讀契約做一次設計。模型從三種經工程端驗證的操作中選擇，可調整名稱和說明。開發迴圈再向模型提供當前最佳設計、開發題分數、失敗原因及上輪未採用的候選，不把原問句或伺服器原始回覆交給提案步驟，產生 R1、R2。拒絕資料無法核對的候選，依較少越界呼叫、較多答對、較多由工具算對、較小的工具定義逐項取捨，完全平手保留舊版。C 取開發階段選定的版本，可以與 A 或 B 相同。這項排序偏好可重現的伺服器換算。
 4. 每版驗收 3 輪，輪換工具順序，每輪兩次模型請求。第一次讀 tools/list 和該批題目，選擇工具和參數或決定不呼叫。程式透過 stdio 逐題執行 tools/call，第二次把實際回覆交模型換算或報出結果。單題至多一次工具呼叫。對照使用先前封存的公開回覆，模型看不到預期答案。程式另用清單資料重算預期值，核對日期、方向、數字與單位。缺資訊和要求交易只核對動作。三版合計 108 個題次，共用 12 個情境，不是 108 次獨立對話。B 沒有迭代預算，無法據此比較完整 coding agent 的能力。
 5. 驗收結果不送回提案。候選退步、越界、來源未知或交付連線驗證不符時標示暫緩並回傳結束碼 2。產物含 `delivery/`、`selection.json`、`test/` 及 `private/`。只交付第一項，仍含去識別題目與工具輸入輸出。驗收另從交付的伺服器連至公開 API，比對已支援的測試參數，不會進行交易。
 
 新增配接器時，可重用 [optimize](packages/mcp/research/loop.mjs)、[模型介面](packages/mcp/research/model.mjs) 和 [stdio 客戶端](packages/mcp/research/wire.mjs)。[Frankfurter](packages/mcp/research/frankfurter.mjs) 示範如何核對文件、限制可執行的工具及判讀答案。新領域仍要提供任務、可信答案、准許的唯讀操作、提案與作答契約及對應報告。
 
-## 固定腳本與離線測試（v0.2）
+## 固定腳本與離線測試
 
 一份研究放一個目錄。對該目錄執行 `node cli.mjs build <dir>`。程式依序找 `openapi.json`、`tools.json`、`index.html`、`README.md` 或 `product.md`，同一份研究只取第一個來源。單獨給一個檔案時只讀該檔案。可由 `project.json` 的 `task` 設定工作，命令列的 `--task` 優先。
 
-## 用 build 插入自己的資料（v0.2）
+## 用 build 插入自己的資料
 
 | 輸入 | 格式與用途 |
 |---|---|
 | [OpenAPI 範例](examples/booking/openapi.json) | OpenAPI 3 JSON。僅將公開 GET、純量 path 與 query 參數轉成可執行候選。授權、寫入、複合輸入、外部參照與不支援的限制需人工檢視。命令列不會自動信任文件中的伺服器網址 |
 | [組合規格](examples/booking/project.json) | `workflow` 指定 `list` 清單操作、回應陣列 `array`、每筆識別鍵 `id`、詳細操作 `detail` 及其關聯參數 `foreign`。合併兩端其餘參數。同名衝突需先處理。清單至多 25 筆，未處理分頁 |
 | [合成回覆](examples/booking/fixtures.json) 與 [測試題](examples/booking/cases.json) | 每個工具和完整參數必須對應一筆 `result` 或 `error`。題目給 `id, split, args, expect`。成功預期用 `rows` 逐筆列出識別碼與獨立真值，`unknown` 列不可確認者，錯誤輸入用 `invalid: true`。可執行比較需提供組合規格與兩組測試題 |
-| [MCP 清單](examples/catalog/tools.json) 與 [檢索題](examples/catalog/routing.json) | 接受工具陣列、`tools` 或 `result.tools`。每題的 `prompt` 是已去識別的工作句，`expected` 為正確名稱或 null 表示不選。只用 `dev` 的句子嘗試增補說明，保留 `test` 做一次對照。變更建議不會寫回產品 |
+| [MCP 清單](examples/catalog/tools.json) 與 [檢索題](examples/catalog/routing.json) | 接受工具陣列、`tools` 或 `result.tools`。每題的 `prompt` 是已去識別的工作句，`expected` 為正確名稱或 null 表示不選。[project.json](examples/catalog/project.json) 的 `descriptions` 可提供一組候選說明，省略時只測原版。不從題目摘錄說明，也不把建議寫回產品 |
 | [replay.json](packages/ax-replay/example.json) 及 [checkout.json](packages/ax-checkout-lab/example.json) | 放入同一目錄即自動附上對應驗收。兩者也各自提供 CLI。操作紀錄另接受 `replay.jsonl`。不會啟動交易、不需要額外安裝 |
 
-## 如何解讀 build 的結果（v0.2）
+## 如何解讀 build 的結果
 
 未指定 workflow 時，若 OpenAPI 的清單回應包含帶 ID 的物件陣列，且下一個 GET 透過路徑參數讀取明細，程式會產生可供確認的候選對應。仍要自行核對識別碼語意、分頁與權限。回應檢查涵蓋可辨識的 JSON 頂層 required 欄位及其基本型別，沒有實作完整 JSON Schema。只在明確提供錯誤回覆或來源無法連接時標記為未知。遺漏或重複的合成回覆屬於測試設定錯誤。
 
 開發和驗收請按任務家族分開。相同輸入不能跨組。合成示範用固定參數和客戶端腳本比較拆開與合併，核對每個識別碼、值與未知清單。參數校驗先於請求。這只衡量正確性與呼叫數，沒有訓練模型或評估自然語言推理能力。有效的 API 回應仍要由產品方另行核對。
 
-工具檢索對照用中文雙字與英文詞的交集，依工具文本的詞數平方根正規化。平手或零命中留空。它僅用來發現詞彙落差，不能預測真實客戶端。候選只在開發題上取捨。驗收題若退步，保留原版並查原因。重覆使用同一驗收集再調整時，須另備未見題才能主張泛化。
+工具檢索對照採用 [tso-lint 的 BM25 字詞排序](packages/mcp/tso-lint/docs/queries.md)，只看第一名。跨越名次門檻的平手列為未知。兩組不能用完全相同的 BM25 詞集合。候選必須通過整句重複檢查，且開發題命中增加、沒有退步或未知才拿去跑驗收題。這只能找出詞彙落差，無法預測真實客戶端。驗收題若有退步或不確定，`build` 標記 `blocked` 並回傳結束碼 2，不根據驗收成績重選版本。保留原版並查原因。快速比較沒有跨次封存，依據結果調整後須另備未見題。
 
 此專案參考 [ToolSandbox](https://arxiv.org/abs/2408.04682) 的過程限制、[CORE](https://arxiv.org/abs/2509.20998) 的路徑觀念及 [GEPA](https://arxiv.org/abs/2507.19457) 的比較思路。現版未實作這些論文的完整算法。MCP 訊息格式依 [stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) 與 [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)。

@@ -38,8 +38,8 @@ const after = load('parcel/tools.after.json').tools;
 const side = (tools, client, used = card, taped = recording) => ({ tools, recording: taped, observations: [observe(used, tools, taped), ...(client ? [{ ...client, _about: { ...client._about, tools_ref: digest(tools) } }] : [])] });
 const clients = Object.fromEntries(['before', 'after', 'refuses'].map(name => [name, load(`parcel/client.${name}.json`)]));
 const relock = (changed, edit) => {
-  const { lock: _lock, ...extra } = changed.x_tso_lint;
-  const next = clone({ ...changed, x_tso_lint: extra });
+  const next = clone(changed);
+  delete next.x_tso_lint.lock;
   edit(next);
   return lockCard(next);
 };

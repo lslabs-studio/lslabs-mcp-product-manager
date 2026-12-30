@@ -5,7 +5,7 @@ import {mkdtempSync,writeFileSync,readFileSync,readdirSync,rmSync} from 'node:fs
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {resolve,join,dirname} from 'node:path';
-import '../engine/check.js';
+import '../packages/ax-replay/viewer/engine/check.js';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const temp=mkdtempSync(join(tmpdir(),'AX lab 教學 '));

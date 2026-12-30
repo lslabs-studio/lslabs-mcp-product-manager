@@ -3,7 +3,7 @@ import {mkdir,readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {put,read} from '../shared.mjs';
 import {checkout} from './index.mjs';
-import '../../engine/check.js';
+import '../ax-replay/viewer/engine/check.js';
 import {standalone} from '../../scripts/standalone.mjs';
 
 const sample=new URL('../../examples/lab/order.json',import.meta.url);

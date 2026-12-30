@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import '../engine/check.js';
+import '../packages/ax-replay/viewer/engine/check.js';
 
 const {example,share,compare}=globalThis.AXReplay;
 
@@ -110,6 +110,7 @@ test('an anonymized note carries the decision, never raw record content',()=>{
     const summary=share(report,lang);
     assert.doesNotMatch(summary,/SECRET/);
     assert.match(summary,/LS-Labs/);
+    assert.doesNotMatch(summary,/https?:\/\//);
     assert.ok(summary.length>95);
   }
 });

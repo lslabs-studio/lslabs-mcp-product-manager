@@ -4,14 +4,20 @@ A small counterexample with a known answer is a valuable contribution. Start wit
 
 ## Reproduce locally
 
-Use Node.js 22+ from the extracted project root. No dependency installation is needed for these commands.
+Use a source checkout, Node.js 22.x (at least 22.13) or 24+, and npm. Only development checks need the pinned dependencies. Both runtime packages work with Node alone.
 
 ```sh
+npm ci --ignore-scripts --no-audit
 npm test
+npm run test:package
 node cli.mjs demo --out ci-demo
 node ci-demo/lslabs-mcp-product-manager/server/verify.mjs
 node scripts/standalone.mjs review-build.html
 ```
+
+If your environment cannot create workspace links, add `--workspaces=false` to the `npm ci` step only. All development dependencies are at the root.
+
+`npm test` runs ESLint, the duplicate and unused-code checks, the suppression budget and the offline tests. `npm run test:package` creates both local archives, installs each in a separate temporary directory and checks the installed commands, help files, Skill, verification and optional labs. No model account or external API is needed. CI runs the checks on Linux with Node 22 and Windows with Node 24.
 
 Use new output paths. Open the generated HTML offline. Check both languages, a narrow screen, an invalid input and the corrected case. A visual fix should include before and after evidence. Use only invented data or material you have permission to redistribute.
 

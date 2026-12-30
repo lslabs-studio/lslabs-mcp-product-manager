@@ -21,7 +21,7 @@ async function byEndpoint(design,args,counter) {
     const id=entry[w.id];
     try {
       const result=await call(detail,{...select(detail,args),[w.foreign]:id});
-      if (result==null) throw new Error('缺少資料');
+      if ((result??null)===null) throw new Error('缺少資料');
       rows.push([id,result]);
     } catch (e) {
       if (!(e instanceof Unavailable)) throw e;

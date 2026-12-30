@@ -1,7 +1,8 @@
 // Finds which stored results still describe the current designs, questions and runner.
 import { join } from 'node:path';
-import { backendOf,casesHash,designHashes,splitOf } from './compile.mjs';
+import { backendOf,casesHash,designHashes,lookupKeys,lookupsOf,splitOf } from './compile.mjs';
 import { normalize } from './grade.mjs';
+import { questionKey } from '../prompts.mjs';
 import { filesIn,parseFile,readOptional,stable } from './store.mjs';
 
 export const runnerKey=({config:{runner}})=>runner.kind==='none'?'none':runner.kind+':'+runner.model;
@@ -46,8 +47,8 @@ export async function verifications(project) {
 export const nextVerificationDir=(project,known)=>join(testDir(project),'v'+(Math.max(0,...known.map(v=>numberOf(v.id)))+1));
 
 // What identifies a used question: its wording and the data it asks for.
-const fingerprints=project=>splitOf(project,'test').map(c=>({id:c.id,prompt:normalize(c.prompt),
-  backend:backendOf(c).length?stable(backendOf(c)):null}));
+const fingerprints=(project,lookups=lookupsOf)=>splitOf(project,'test').map(c=>({id:c.id,prompt:normalize(c.prompt),
+  backend:lookups(c).length?stable(lookups(c)):null}));
 
 export function sealFor(project,selected) {
   return {selected,runner:runnerKey(project),designs:designHashes(project),casesHash:casesHash(project,'test'),questions:fingerprints(project)};
@@ -56,9 +57,7 @@ export function sealFor(project,selected) {
 // Runs where at least one question has a result somebody could have looked at.
 const scored=known=>known.filter(({seal,records})=>seal&&Object.values(records).some(r=>r.rounds.some(round=>round.rows.some(row=>row.status!=='unknown'))));
 
-// A lookup without arguments has no conditions to vary, so it does not tie a question to an earlier one.
-const conditionsOf=question=>(question.backend?JSON.parse(question.backend):[])
-  .filter(call=>Object.keys(call.args??{}).length).map(call=>stable([call.op,call.args]));
+const conditionsOf=question=>lookupKeys(question.backend?JSON.parse(question.backend):[]);
 
 // Compares the current designs and held-out questions with every earlier verification. Content that is
 // unchanged since then is fine. Anything else needs questions sharing no id, wording or conditions.
@@ -69,8 +68,8 @@ export function brokenSeal(project,known) {
   for(const {id,seal} of scored(known)) {
     const redesigned=stable(seal.designs)!==designs,rewritten=seal.casesHash!==testHash;
     if(!redesigned&&!rewritten) continue;
-    const used=new Set(seal.questions.flatMap(q=>['id '+q.id,'prompt '+q.prompt,...conditionsOf(q)]));
-    const hits=current.filter(q=>['id '+q.id,'prompt '+q.prompt,...q.conditions].some(key=>used.has(key)));
+    const used=new Set(seal.questions.flatMap(q=>['id '+q.id,'prompt '+questionKey(q.prompt),...conditionsOf(q)]));
+    const hits=current.filter(q=>['id '+q.id,'prompt '+questionKey(q.prompt),...q.conditions].some(key=>used.has(key)));
     if(!hits.length) continue;
     for(const {id:question} of hits) reused.add(question);
     if(redesigned) changed.add('工具設計');
@@ -98,6 +97,8 @@ export async function readSelection(project) {
 }
 
 export function currentVerification(project,known,selected) {
-  const expected=stable(sealFor(project,selected));
-  return known.findLast(v=>v.seal&&stable({...v.seal,at:undefined,runs:undefined})===expected)??null;
+  // Older seals stored only required calls. An unchanged project still owns its previous result.
+  const seal=sealFor(project,selected);
+  const expected=new Set([stable(seal),stable({...seal,questions:fingerprints(project,backendOf)})]);
+  return known.findLast(v=>v.seal&&expected.has(stable({...v.seal,at:undefined,runs:undefined})))??null;
 }

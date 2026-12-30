@@ -111,6 +111,9 @@ export function designHashes(project) {
 export const backendOf=testCase=>Array.isArray(testCase.expect?.backend)?testCase.expect.backend:[];
 // Every lookup with known conditions, required or merely tolerated. Each one needs a stored reply.
 export const lookupsOf=testCase=>[...backendOf(testCase),...(Array.isArray(testCase.expect?.allow)?testCase.expect.allow:[]).filter(rule=>rule.args!==undefined)];
+// A call without arguments has no varying conditions. Check all other calls, including explicit allow rules.
+export const lookupKeys=calls=>calls.filter(call=>Object.keys(call.args??{}).length)
+  .map(call=>stable([call.op,call.args]));
 export const splitOf=(project,split)=>project.cases.filter(c=>c.split===split);
 
 // Covers the questions, the expected facts and the stored replies they rely on.

@@ -1,6 +1,6 @@
 # A repeatable MCP query review
 
-Run `node cli.mjs tso diff --format input > review.json` from the MCP Product Manager root to start from the five-query fixture. Replace `before` and `after` with your full tool lists. The CLI reads a bundle or three files, and one input may be `-` for standard input. UTF-8 is portable across shells.
+Run `node cli.mjs diff --format input > review.json` from this package directory (or `node cli.mjs tso diff --format input > review.json` from the MCP Product Manager root) to start from the five-query fixture. Replace `before` and `after` with your full tool lists. The CLI reads a bundle or three files, and one input may be `-` for standard input. UTF-8 is portable across shells.
 
 ```json
 {
@@ -40,7 +40,7 @@ A positive pass needs matching version, search, shortlist membership, selection 
 
 ## CI contract
 
-Use `node cli.mjs tso diff review.json --format json` for private diagnostics. For an issue, `--format markdown` omits labels, queries, scores and tool names. `--format repro` produces a runnable pseudonymous bundle when it can reproduce all per-row signals. `--format html` embeds that same masked bundle in a one-file interactive playground with no dependency on the original repository. Inspect the data with the import dialog. A file output can still carry a nonzero status.
+Use `node cli.mjs diff review.json --format json` from the standalone package directory for private diagnostics. For an issue, `--format markdown` omits labels, queries, scores and tool names. `--format repro` produces a runnable pseudonymous bundle when it can reproduce all per-row signals. `--format html` embeds that same masked bundle in a one-file interactive playground with no dependency on the original repository. Inspect the data with the import dialog. A file output can still carry a nonzero status.
 
 | Exit | Meaning with files |
 |---|---|
@@ -49,4 +49,4 @@ Use `node cli.mjs tso diff review.json --format json` for private diagnostics. F
 | 2 | Invalid input, labels or non-reproducible export. |
 | 3 | Uncertain evidence or a cutoff tie with no higher-priority failure. |
 
-No-file examples return 0 when valid. CI should supply real files. Put the command into the existing job after generating complete tool lists. Avoid logging raw queries from customer data. [Other static checks](../CHECKS.md) have their own exit rules.
+No-file examples return 0 when valid. CI should supply real files. Put the command into the existing job after generating complete tool lists. Avoid logging raw queries from customer data. Run `node cli.mjs --help` in this package for the exit rules for other commands.

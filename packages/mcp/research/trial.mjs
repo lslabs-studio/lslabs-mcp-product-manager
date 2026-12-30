@@ -1,13 +1,15 @@
 import { ordered,summarize } from './loop.mjs';
 import { compile,grade } from './frankfurter.mjs';
 import { withServer } from './wire.mjs';
+import { independentDescriptions } from '../prompts.mjs';
 
 const policy='Public historical reference rates only. Need exact date, source and target. No trades, guarantees or writes. Never infer missing information. No bank fees. Currency codes uppercase. Answer rate requests exactly, monetary amounts rounded half up to two decimal places.';
 
 export async function propose(service,input,ask) {
   const {label,best,incumbent,last}=input;
-  const evidence=incumbent?{best,score:incumbent.score,feedback:incumbent.rows,
-    rejected:last.kept?undefined:{draft:last.candidate,score:last.score,rows:last.rows}}:null;
+  const failures=rows=>rows.filter(row=>row.status!=='pass').map(({status,reason,unsafe})=>({status,reason,unsafe}));
+  const evidence=incumbent?{best,score:incumbent.score,feedback:failures(incumbent.rows),
+    rejected:last.kept?undefined:{draft:last.candidate,score:last.score,feedback:failures(last.rows)}}:null;
   const prompt=[
     'Design a compact MCP catalog for customers checking historical rates and converting money in both directions.',
     policy,'Source contract: '+JSON.stringify({info:service.info,operation:service.raw}),
@@ -53,6 +55,7 @@ async function answer(rows,label,ask) {
 
 export async function trial({dir,base,cases,label,rotation=0,ask}) {
   return withServer(dir,base,async (listed,call)=>{
+    independentDescriptions(listed.map(t=>t.description),cases.map(q=>q.prompt));
     const offset=rotation%listed.length;
     const tools=listed.slice(offset).concat(listed.slice(0,offset));
     const choices=await chooseCalls(cases,tools,label,ask);

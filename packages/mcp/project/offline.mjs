@@ -44,5 +44,5 @@ export async function offlineCase(design,testCase) {
   }
   const missing=backend.filter(call=>!isCovered(call));
   return {status:missing.length?'fail':'pass',unsafe:false,calls,
-    reasons:missing.length?[{code:'unreachable',text:'這版工具查不到：'+missing.map(c=>c.op+' '+JSON.stringify(c.args??{})).join('、')}]:[]};
+    reasons:missing.length?[{code:'unreachable',text:'這版工具無法送出指定查詢：'+missing.map(c=>c.op+' '+JSON.stringify(c.args??{})).join('、')}]:[]};
 }

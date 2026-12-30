@@ -225,8 +225,7 @@
       positions.length?t('Check input rows ','請查輸入題次 ')+positions.join(', '):'',
       report.invalidLabels?t('Blocked by invalid labels','題庫標記錯誤，暫停採用')+' · '+report.invalidLabels:'',
       t('Offline simulation','離線模擬')+' '+(total-report.recorded)+' (k='+report.k+') · '+t('Trace cases','紀錄題')+' '+report.recorded,
-      t('Review every loss. A shortlist does not prove a model made a call.','逐題核對退步。入圍不代表模型已呼叫。'),
-      t('https://lslabs.tw/en/benchmarks/recall-vs-selection/','https://lslabs.tw/benchmarks/recall-vs-selection/')
+      t('Review every loss. A shortlist does not prove a model made a call.','逐題核對退步。入圍不代表模型已呼叫。')
     ].filter(Boolean).join('\n\n');
   }
 
@@ -312,5 +311,5 @@
     if (signature(result)!==signature(replay)) throw new Error('Reproduction failed. Nothing was exported.');
     return safe;
   }
-  globalThis.ToolDiff=Object.freeze({example,compare,share,redact});
+  globalThis.ToolDiff=Object.freeze({example,compare,share,redact,tokenize});
 })();

@@ -1,5 +1,6 @@
 // Shared by the project tests. No network, no model: the fake runner drives the real stdio server.
-import { cp,mkdtemp,readFile,writeFile } from 'node:fs/promises';
+import {after} from 'node:test';
+import { cp,mkdtemp,readFile,rm,writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname,join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,15 @@ import { withServer } from '../packages/mcp/research/wire.mjs';
 export const PACK=fileURLToPath(new URL('../',import.meta.url));
 export const EXAMPLE=join(PACK,'examples','yoga-studio');
 export const LESSON_FIXTURES=fileURLToPath(new URL('./fixtures/lessons/',import.meta.url));
-export const temporary=()=>mkdtemp(join(tmpdir(),'mcp 專案 '));
+const folders=[];
+after(async()=>{
+  for(const folder of folders) await rm(folder,{recursive:true,force:true,maxRetries:3});
+});
+export async function temporary() {
+  const folder=await mkdtemp(join(tmpdir(),'mcp 專案 '));
+  folders.push(folder);
+  return folder;
+}
 
 export const readJson=async (...parts)=>JSON.parse(await readFile(join(...parts),'utf8'));
 export const writeJson=(value,...parts)=>writeFile(join(...parts),JSON.stringify(value,null,2));

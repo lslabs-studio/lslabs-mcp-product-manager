@@ -1,4 +1,5 @@
 import { proposals } from './discovery.mjs';
+import { endpointPath } from './runtime/http.mjs';
 
 const schema = (properties={},required=[])=>({type:'object',properties,required,additionalProperties:false});
 export const safeName=s=>typeof s==='string'&&/^[A-Za-z0-9_.-]{1,128}$/.test(s)&&!['__proto__','constructor','prototype'].includes(s);
@@ -28,10 +29,10 @@ function localRef(doc,v) {
 }
 function parameterDefinition(p,s) {
   if (!['string','number','integer','boolean'].includes(s.type)) return null;
-  if (s.pattern || s.oneOf || s.allOf || s.anyOf || s.exclusiveMinimum!=null || s.exclusiveMaximum!=null) return null;
+  if (s.pattern || s.oneOf || s.allOf || s.anyOf || (s.exclusiveMinimum??null)!==null || (s.exclusiveMaximum??null)!==null) return null;
   const definition={type:s.type,description:tidy(p.description||s.description||p.name)};
   for (const key of ['enum','minimum','maximum','minLength','maxLength','format']) {
-    if (s[key]!=null) definition[key]=s[key];
+    if ((s[key]??null)!==null) definition[key]=s[key];
   }
   return definition;
 }
@@ -53,6 +54,39 @@ function paramsOf(doc,path,item,op) {
 function responseSchema(doc,op) {
   const response=localRef(doc,op.responses?.['200']);
   return localRef(doc,response?.content?.['application/json']?.schema);
+}
+
+// A running service has a narrower contract than a design proposal. Only explicit
+// operation IDs, scalar parameters with standard encoding and JSON replies qualify.
+function serviceParam(doc,raw) {
+  const p=localRef(doc,raw);
+  if(!p||p.allowReserved||p.content||p.deprecated) return false;
+  if(p.style&&p.style!==(p.in==='path'?'simple':'form')) return false;
+  const schema=localRef(doc,p.schema);
+  if(['const','not','multipleOf','if','then','else'].some(k=>Object.hasOwn(schema,k))) return false;
+  return !/^(?:api[-_]?key|access[-_]?token|auth(?:orization)?|bearer|password|secret|token)$/i.test(p.name);
+}
+function eligibleServiceRead(doc,tool) {
+  const item=doc.paths[tool.path],op=item.get;
+  const security=op.security??doc.security??[];
+  const words=(tool.name+' '+tool.path).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[-./{}]/g,' ');
+  if(!op.operationId||op.callbacks||!Array.isArray(security)||writeIntent.test(words)) return false;
+  const params=[...item.parameters??[],...op.parameters??[]];
+  if(!params.every(p=>serviceParam(doc,p))) return false;
+  const sample=Object.fromEntries(Object.keys(tool.inputSchema.properties).map(k=>[k,'sample']));
+  try {endpointPath(tool,sample);}
+  catch {return false;}
+  const response=localRef(doc,op.responses?.['200']);
+  return Boolean(response?.content?.['application/json']);
+}
+export function serviceCatalog(doc) {
+  if(!/^3\.[01]\.\d+$/.test(doc?.openapi)||!doc.paths||typeof doc.paths!=='object'||Array.isArray(doc.paths)) {
+    throw new Error('Supply an OpenAPI 3.0 or 3.1 JSON document with paths.');
+  }
+  return analyze(doc).tools.filter(t=>eligibleServiceRead(doc,t)).map(tool=>{
+    const type=responseSchema(doc,doc.paths[tool.path].get)?.type;
+    return typeof type==='string'?{...tool,responseType:type}:tool;
+  });
 }
 function suggestJoins(doc,tools) {
   const proposals=[];

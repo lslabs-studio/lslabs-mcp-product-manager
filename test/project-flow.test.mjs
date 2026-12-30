@@ -9,7 +9,8 @@ import { deliver } from '../packages/mcp/project/deliver.mjs';
 import { freeze } from '../packages/mcp/project/freeze.mjs';
 import { offlineCase } from '../packages/mcp/project/offline.mjs';
 import { status } from '../packages/mcp/project/status.mjs';
-import { loadProject,save } from '../packages/mcp/project/store.mjs';
+import { currentVerification,sealFor } from '../packages/mcp/project/runs.mjs';
+import { loadProject,save,stable } from '../packages/mcp/project/store.mjs';
 import { trial } from '../packages/mcp/project/trial.mjs';
 import { verify } from '../packages/mcp/project/verify.mjs';
 import { compiled,edit,example,fakeRunner,readJson,reviewFailures,writeJson } from './project-helpers.mjs';
@@ -23,6 +24,22 @@ async function practised(options,override) {
 }
 const ids=async root=>(await check(await load(root))).findings.map(f=>f.id);
 const nextStage=async root=>(await status(await load(root))).next.stage;
+
+test('a seal with explicit allowed calls also recognizes an unchanged older verification',async()=>{
+  const project=await load(await example());
+  const item=project.cases.find(c=>c.id==='t-one-class');
+  const optional={op:'get_class_seats',args:{class_id:'F1'}};
+  item.expect.allow=[optional];
+  const seal=sealFor(project,'B');
+  const old=structuredClone(seal),past=old.questions.find(q=>q.id===item.id);
+  assert.equal(JSON.parse(past.backend).length,item.expect.backend.length+1);
+  past.backend=stable(item.expect.backend);
+  const known=[{seal:old}];
+  assert.equal(currentVerification(project,known,'B'),known[0]);
+  assert.equal(currentVerification(project,known,'A'),null);
+  item.prompt+=' updated';
+  assert.equal(currentVerification(project,known,'B'),null);
+});
 
 test('without a model, both example designs reach every expected backend request',async()=>{
   const root=await example(),project=await load(root);
@@ -187,6 +204,9 @@ test('an offline delivery says plainly that no model was used',async()=>{
   const {target}=await deliver(await load(root));
   const html=await readFile(join(target,'index.html'),'utf8');
   assert.match(html,/未做真實模型測試/);
+  assert.match(html,/模擬失敗/);
+  assert.match(html,/未核對回傳資料的正確性/);
+  assert.doesNotMatch(html,/需要的資料都查得到/);
   assert.doesNotMatch(html,/建議採用/);
 });
 test('a worse redesign is held and the baseline is delivered instead',async()=>{

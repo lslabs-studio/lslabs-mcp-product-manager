@@ -1,0 +1,18 @@
+{
+  "tools": [
+    "eslint",
+    "jscpd",
+    "knip"
+  ],
+  "suppressions": {},
+  "exemptions": {
+    "eslint-ignores": 0,
+    "eslint-rules-off": 0,
+    "eslint-rules-warn": 0,
+    "eslint-ignore-patterns": 0,
+    "jscpd-ignores": 0,
+    "knip-ignores": 0,
+    "jscpd-inline-ignores": 0,
+    "knip-inline-tags": 0
+  }
+}

@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { endpoint,loadPublic } from './http.mjs';
+import { endpoint,loadPublic,serviceRead } from './http.mjs';
 import { datedQuote } from './quote.mjs';
 
 function valid(s,x) {
@@ -31,15 +31,21 @@ export function brokenFields(tool,value) {
     const v=value?.[field.key];
     const type=Array.isArray(v)?'array':typeof v;
     const validType=!field.type || (field.type==='integer'?Number.isSafeInteger(v):field.type===type);
-    return v==null||!validType;
+    return (v??null)===null||!validType;
   });
 }
 function verifyFields(tool,value) {
+  if(tool.responseType) {
+    const kind=Array.isArray(value)?'array':value===null?'null':typeof value;
+    const valid=tool.responseType==='integer'?Number.isSafeInteger(value):kind===tool.responseType;
+    if(!valid) throw new Error('Unexpected service response type. Expected '+tool.responseType+'.');
+  }
   const [broken]=brokenFields(tool,value);
   if(broken) throw new Error('回傳缺少必要值或型別不符 '+broken.key);
   return value;
 }
 async function requestData(design,tool,args,base) {
+  if(design.connection) return verifyFields(tool,await serviceRead(design.connection,tool,args));
   if (base) {
     const url=endpoint(base,tool,args);
     let body;
@@ -62,11 +68,11 @@ async function joinRows(w,args,call,defs) {
   const items=[],unknown=[],ids=new Set();
   for(const row of rows) {
     const id=row?.[w.id];
-    if(id==null||ids.has(id)) throw new Error('清單缺少識別碼或重複');
+    if((id??null)===null||ids.has(id)) throw new Error('清單缺少識別碼或重複');
     ids.add(id);
     try {
       const value=await call(detail,{...subset(args,detail),[w.foreign]:id});
-      if(value==null) throw new Error('缺少詳細資料');
+      if((value??null)===null) throw new Error('缺少詳細資料');
       items.push({id,source:row,result:value});
     } catch (e) {
       if (!(e instanceof Unavailable)) throw e;

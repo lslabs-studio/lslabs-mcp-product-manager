@@ -145,7 +145,7 @@ export async function deliver(project) {
   await put(join(folder,'evidence.json'),evidence);
   await put(join(folder,'tools.json'),{tools:design.tools.map(publicTool)});
   await put(join(folder,'checks.json'),{base:live?project.config.backend.base:null,checks});
-  await put(join(folder,'verify.mjs'),await read(new URL('./delivery-verify.mjs',import.meta.url)));
+  await put(join(folder,'verify.mjs'),await read(new URL('../research/delivery-verify.mjs',import.meta.url)));
   await put(join(folder,'wire.mjs'),await read(new URL('../research/wire.mjs',import.meta.url)));
   await put(join(folder,'mcp-config.example.json'),{mcpServers:{product:{command:'node',args:['/換成實際路徑/delivery/server/server.mjs',...(live?['--base',project.config.backend.base]:[])]}}});
   await put(join(folder,'next-steps.md'),nextSteps(project,labels,design,notes));

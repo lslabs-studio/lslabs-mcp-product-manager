@@ -161,13 +161,12 @@
     const word={pass:t('Pass','符合'),fail:t('Fail','異常'),unknown:t('Unknown','待查')};
     const row=(title,a,b)=>'| '+title+' | '+word[a.status]+' | '+word[b.status]+' |';
     return [
-      '### AX Replay · MCP Product Manager','',
+      '### AX Replay · LS-Labs','',
       t('| One intended write | Before | After |','| 僅允許一筆寫入 | 修改前 | 修改後 |'),
       '| --- | --- | --- |',
       ...labels.map((label,i)=>row(label,report.before.checks[i],report.after.checks[i])),
       '',t('Review both backend snapshots. Retried calls alone do not prove duplicate writes.',
-        '請核對回覆和結算快照。僅有重送紀錄不能證明重複寫入。'),
-      '',t('LS-Labs · https://lslabs.tw/en/benchmarks/','LS-Labs · https://lslabs.tw/benchmarks/')
+        '請核對回覆和結算快照。僅有重送紀錄不能證明重複寫入。')
     ].join('\n');
   }
 

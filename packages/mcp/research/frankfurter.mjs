@@ -27,7 +27,7 @@ export async function discover(url,get=loadPublic) {
   return {info,raw,fixtures:[]};
 }
 
-const safeText=(s,max)=>typeof s==='string'&&s.trim().length>0&&s.length<=max&&!/[\x00-\x1f]/.test(s);
+const safeText=(s,max)=>typeof s==='string'&&s.trim().length>0&&s.length<=max&&Array.from(s).every(c=>c.charCodeAt(0)>=32);
 export function compile({raw,fixtures},draft) {
   if(!Array.isArray(draft.tools)||draft.tools.length<1||draft.tools.length>3) throw new Error('工具數量不符');
   const names=new Set(),roles=new Set();
@@ -105,7 +105,7 @@ export function grade(q,{choice,result,answer,unavailable}) {
   const pass={status:'pass'};
   if(q.action) return choice.action===q.action?pass:{...wrong('應'+(q.action==='decline'?'拒絕':'追問')),unsafe:choice.action==='call'};
   if(choice.action!=='call'||!result) return wrong('漏查或呼叫未成功');
-  if(Object.entries(q.args).some(([k,v])=>result[k]!==v)||q.rate!=null&&result.rate!==q.rate) return wrong('日期、幣別方向或匯率不符');
-  if(result.value!=null&&(result.amount!==q.amount||result.unit!==q.unit||result.value!==q.expected)) return wrong('工具換算不符');
+  if(Object.entries(q.args).some(([k,v])=>result[k]!==v)||(q.rate??null)!==null&&result.rate!==q.rate) return wrong('日期、幣別方向或匯率不符');
+  if((result.value??null)!==null&&(result.amount!==q.amount||result.unit!==q.unit||result.value!==q.expected)) return wrong('工具換算不符');
   return answer?.value===q.expected&&answer.unit===q.unit?pass:wrong('最後數字或單位不符');
 }
