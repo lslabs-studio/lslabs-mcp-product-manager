@@ -124,6 +124,13 @@ function checkProduct({dir,root,cli}) {
   const skill=join(dir,'skills',main);
   assert.equal(existsSync(join(skill,'packages/labs.mjs')),false);
   checkDocs(skill);
+  const sample=join(skill,'examples/counter');
+  const app=(...args)=>run(dir,[join(skill,'cli.mjs'),...args]);
+  assert.ok(JSON.parse(app('inspect',sample)).candidates.length);
+  app('adapt',join(sample,'spec.json'),'--out','cartons');
+  const proofFromApp=JSON.parse(app('prove','cartons',join(sample,'cases.json')));
+  assert.equal(proofFromApp.status,'pass');
+  assert.equal(proofFromApp.mode,'adapter');
   const list=run(dir,[join(skill,'cli.mjs'),'connect',join(skill,'examples/service/openapi.json'),'--list']);
   assert.deepEqual(JSON.parse(list).operations.map(o=>o.id),['getProduct','listProducts']);
   run(dir,[join(skill,'cli.mjs'),'connect',join(skill,'examples/service/openapi.json'),

@@ -1,6 +1,6 @@
 # MCP Product Manager
 
-**先讓 AI 能查你的產品，再確認查到的資料對不對。** 有 API 時，請從[單行指令或安裝 Skill](README.zh-TW.md)開始。`connect` 每次呼叫都會讀取服務，`make` 則適合以下只有課表的情況。已經有工具時才需要用 `tso diff` 比對工具說明。
+**有應用程式時，先[安裝 Skill](README.zh-TW.md) 讓 AI 讀專案、選功能、串接並實測。** 不必先寫 OpenAPI。已有公開 GET 服務可用 `connect`。這篇示範只有公開課表時如何用 `make` 製作靜態查詢。若要比較兩版工具說明，再使用 `tso diff`。
 
 [英文首頁](README.md) · [範例課表](examples/studio.json) · [回報沒接到的問法](CONTRIBUTING.md)
 
