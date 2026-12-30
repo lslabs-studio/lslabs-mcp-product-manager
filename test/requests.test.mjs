@@ -4,22 +4,47 @@ import {EventEmitter} from 'node:events';
 import {syncBuiltinESMExports} from 'node:module';
 import {Readable} from 'node:stream';
 import https from 'node:https';
-import {loadPublic} from '../packages/mcp/runtime/http.mjs';
+import {loadPublic,serviceRead} from '../packages/mcp/runtime/http.mjs';
+import {connect} from '../packages/mcp/connect.mjs';
 import {inputOf} from '../packages/mcp/source.mjs';
 
 // Simulate the transport after URL selection. No DNS or external requests are made.
 function transport(t,responses) {
   const calls=[];
   const mock=t.mock.method(https,'request',(url,options,onResponse)=>{
-    const {status,location,body=''}=responses[calls.length];
+    const {status,location,body='',type}=responses[calls.length];
     calls.push({url:url.href,options});
-    const stream=Object.assign(Readable.from([Buffer.from(body)]),{statusCode:status,headers:{location}});
+    const stream=Object.assign(Readable.from([Buffer.from(body)]),{statusCode:status,headers:{location,'content-type':type}});
     return Object.assign(new EventEmitter(),{end:()=>onResponse(stream)});
   });
   syncBuiltinESMExports();
   t.after(()=>{mock.mock.restore();syncBuiltinESMExports();});
   return calls;
 }
+
+test('remote service documents use the public importer while service calls never follow redirects',async t=>{
+  const response={content:{'application/json':{schema:{type:'object'}}}};
+  const doc={openapi:'3.1.0',paths:{'/status':{get:{operationId:'status',responses:{200:response}}}}};
+  const calls=transport(t,[
+    {status:301,location:'/current/'},{status:200,body:JSON.stringify(doc)},
+    {status:302,location:'/other'},{status:200,body:'{"status":"ok"}',type:'application/json; charset=utf-8'}
+  ]);
+  const base='https://api.example.test';
+  const log=t.mock.method(console,'log',()=>{});
+  await connect([base+'/docs/','--list']);
+  assert.equal(JSON.parse(log.mock.calls[0].arguments[0]).operations[0].id,'status');
+  await assert.rejects(connect([base+'/docs?secret=1','--list']),/query string/);
+  assert.deepEqual(calls.map(c=>c.url),[base+'/docs/',base+'/current/']);
+  const query=()=>serviceRead({base},{path:'/status'},{});
+  await assert.rejects(query(),/HTTP 302/);
+  assert.deepEqual(await query(),{status:'ok'});
+  for(const {options,url} of calls.slice(2)) {
+    assert.equal(url,base+'/status');
+    assert.equal(options.headers.accept,'application/json');
+    assert.equal(options.lookup,calls[0].options.lookup);
+    assert.equal(options.agent,false);
+  }
+});
 
 test('same origin HTTPS redirects share a deadline and reapply transport controls',async t=>{
   const calls=transport(t,[{status:301,location:'moved'},{status:308,location:'/v2/'},{status:200,body:'ok'}]);

@@ -1,4 +1,5 @@
 import { request } from 'node:https';
+import { request as localRequest } from 'node:http';
 import { isIPv4 } from 'node:net';
 import { lookup } from 'node:dns';
 
@@ -26,18 +27,21 @@ export function checkUrl(url,origin=url.origin) {
 }
 const redirects=new Set([301,302,303,307,308]);
 
-async function get(url,signal) {
+async function get(url,signal,{transport=request,json=false}={}) {
   return new Promise((resolve,reject)=>{
     const options={agent:false,lookup:publicLookup,family:4,signal,
-      headers:{'user-agent':'lslabs-mcp-product-manager/0.7.0-rc.1','accept':'application/json,text/html,text/plain'}};
-    const req=request(url,options,res=>{
+      headers:{'user-agent':'lslabs-mcp-product-manager/0.7.0-rc.1','accept':json?'application/json':'application/json,text/html,text/plain'}};
+    const req=transport(url,options,res=>{
       const status=res.statusCode;
-      if (redirects.has(status) && res.headers.location) {
+      if (!json && redirects.has(status) && res.headers.location) {
         res.destroy();
         resolve({location:res.headers.location});
         return;
       }
       if(status<200 || status>299) {res.destroy();reject(new Error('HTTP '+status));return;}
+      if(json&&!/^application\/(?:[\w.-]+\+)?json(?:\s*;|$)/i.test(res.headers['content-type']??'')) {
+        res.destroy();reject(new Error('Expected a JSON content type'));return;
+      }
       let bytes=0;
       const chunks=[];
       res.on('error',reject);
@@ -51,6 +55,39 @@ async function get(url,signal) {
     req.on('error',reject);
     req.end();
   });
+}
+
+// Local access is available only to an explicitly configured, single loopback service.
+// It never changes the network policy for public imports, capture, or research.
+export function serviceBase(value,local=false) {
+  if(typeof value!=='string'||!/^(?:https|http):\/\/[^/]/.test(value)||/[\s{}?#\\]/.test(value)) {
+    throw new Error('Pass --base with an absolute service URL, without variables or a query string.');
+  }
+  const url=new URL(value);
+  if(url.username||url.password) throw new Error('Service URLs must not contain credentials.');
+  if(local) {
+    if(!/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}(?:\/|$)/.test(value)||url.hostname!=='127.0.0.1') {
+      throw new Error('--allow-local requires an explicit --base http://127.0.0.1:PORT[/path].');
+    }
+  } else {
+    checkUrl(url);
+    if(!url.hostname.includes('.')||/\.(?:localhost|local|internal|lan)\.?$/i.test(url.hostname)) {
+      throw new Error('A public HTTPS service is required.');
+    }
+  }
+  // URL serialization normally drops :80, but the local opt-in must keep a port.
+  const address=local&&!url.port?'http://127.0.0.1:80'+url.pathname:url.href;
+  return address.replace(/\/$/,'');
+}
+
+// Unlike a document import, the user authorized this specific GET. Never follow a redirect.
+export async function serviceRead(connection,tool,args) {
+  const local=connection.local===true;
+  const base=serviceBase(connection.base,local);
+  const url=endpoint(base,tool,args);
+  const {body}=await get(url,AbortSignal.timeout(12000),{json:true,transport:local?localRequest:request});
+  try {return JSON.parse(body);}
+  catch(cause) {throw new Error('The service did not return valid JSON.',{cause});}
 }
 
 // One deadline for the entire read. Every hop opens a fresh connection and checks its DNS answer.
@@ -68,16 +105,20 @@ export async function loadPublic(link,hops=3) {
   throw new Error('Too many redirects');
 }
 
-export function endpoint(base,tool,args) {
-  const url=new URL(base);
-  if(url.search||url.hash||url.username||url.password) throw new Error('API 基址須為無帳密或參數的 HTTPS URL');
+export function endpointPath(tool,args) {
   if(!tool.path.startsWith('/')||/[?#\\%]/.test(tool.path)) throw new Error('不支援此端點路徑');
   const path=tool.path.replace(/\{([^}]+)\}/g,(_,k)=>{
     if (!Object.hasOwn(args,k) || !String(args[k]) || /[\\/%]/.test(args[k])) throw new Error('缺少合法路徑參數');
     return encodeURIComponent(args[k]);
   });
   if(path.split('/').some(x=>x==='..'||x==='.') || /[{}]/.test(path)) throw new Error('端點路徑不合法');
-  url.pathname=url.pathname.replace(/\/$/,'')+path;
+  return path;
+}
+
+export function endpoint(base,tool,args) {
+  const url=new URL(base);
+  if(url.search||url.hash||url.username||url.password) throw new Error('API 基址須為無帳密或參數的 HTTPS URL');
+  url.pathname=url.pathname.replace(/\/$/,'')+endpointPath(tool,args);
   for(const [k,v] of Object.entries(args)) if(!tool.path.includes('{'+k+'}')) url.searchParams.set(k,v);
   return url;
 }

@@ -1,9 +1,11 @@
 // Exercise the actual npm binaries from fresh, unrelated user directories.
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
+import {spawn,spawnSync} from 'node:child_process';
+import {once} from 'node:events';
 import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,statSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
+import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
 
 const source=fileURLToPath(new URL('../',import.meta.url));
@@ -84,6 +86,31 @@ function checkGuided(dir,skill) {
   assert.match(run(dir,['study/delivery/verify.mjs']),/8\/8/);
 }
 
+async function checkService({dir,root,cli}) {
+  const child=spawn(process.execPath,[join(root,'examples/service/app.mjs'),'0'],
+    {cwd:dir,windowsHide:true,stdio:['ignore','pipe','inherit'],timeout:90000});
+  const closed=once(child,'close');
+  try {
+    const lines=createInterface({input:child.stdout});
+    const {value:base}=await lines[Symbol.asyncIterator]().next();
+    assert.match(base,/^http:\/\/127\.0\.0\.1:\d+\/v1$/);
+    cli(['connect','node_modules/'+main+'/examples/service/openapi.json','--get','getProduct',
+      '--base',base,'--allow-local','--out','live']);
+    const verify='live/verify.mjs';
+    assert.deepEqual(JSON.parse(run(dir,[verify,'--config'])),json(join(dir,'live/client.local.json')));
+    assert.deepEqual(JSON.parse(run(dir,[verify])).tools.map(t=>t.name),['getProduct']);
+    for(const revision of [1,2]) {
+      const reply=run(dir,[verify,'getProduct',JSON.stringify({sku:'tea'})]);
+      assert.deepEqual(JSON.parse(reply),{mode:'api',result:{sku:'tea',name:'Oolong tea',price:180,revision}});
+    }
+    run(dir,[verify,'getProduct',JSON.stringify({sku:'missing'})],1);
+    console.log('Installed service: selected one GET, read two revisions over stdio, rejected missing SKU');
+  } finally {
+    child.kill();
+    await closed;
+  }
+}
+
 function checkProduct({dir,root,cli}) {
   const brief='node_modules/'+main+'/examples/studio.json';
   cli(['make',brief,'--out','trial']);
@@ -97,6 +124,11 @@ function checkProduct({dir,root,cli}) {
   const skill=join(dir,'skills',main);
   assert.equal(existsSync(join(skill,'packages/labs.mjs')),false);
   checkDocs(skill);
+  const list=run(dir,[join(skill,'cli.mjs'),'connect',join(skill,'examples/service/openapi.json'),'--list']);
+  assert.deepEqual(JSON.parse(list).operations.map(o=>o.id),['getProduct','listProducts']);
+  run(dir,[join(skill,'cli.mjs'),'connect',join(skill,'examples/service/openapi.json'),
+    '--get','listProducts','--base','https://store.example.test/v1','--out','catalog']);
+  assert.deepEqual(JSON.parse(run(dir,['catalog/verify.mjs'])).tools.map(t=>t.name),['listProducts']);
   checkGuided(dir,skill);
   run(dir,[join(skill,'cli.mjs'),'make',join(skill,'examples/studio.json'),'--out','local']);
   run(dir,[join(skill,'cli.mjs'),'tso','diff','local/queries.json','--strict']);
@@ -115,7 +147,9 @@ function checkProduct({dir,root,cli}) {
 const dest=mkdtempSync(join(tmpdir(),'MCP 套件 '));
 try {
   checkLint(consumer(dest,lint));
-  checkProduct(consumer(dest,main));
+  const product=consumer(dest,main);
+  await checkService(product);
+  checkProduct(product);
 } finally {
   rmSync(dest,{recursive:true,force:true,maxRetries:3});
 }

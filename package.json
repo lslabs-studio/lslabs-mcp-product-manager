@@ -1,10 +1,11 @@
 {
   "name": "lslabs-mcp-product-manager",
   "version": "0.7.0-rc.1",
-  "description": "Check MCP catalogs, verify read-only snapshot replies over stdio and replay offline experiments.",
+  "description": "Turn a read-only service or a public data snapshot into a local MCP server and verify tool calls.",
   "keywords": [
     "mcp",
     "model-context-protocol",
+    "openapi",
     "agent-evaluation",
     "tool-calling",
     "replay",
@@ -26,6 +27,7 @@
   ],
   "scripts": {
     "demo": "node cli.mjs demo",
+    "example:service": "node examples/service/app.mjs",
     "test": "node --test \"test/*.test.mjs\" \"packages/mcp/tso-lint/test/*.test.mjs\"",
     "study": "node cli.mjs build examples/booking",
     "replay": "node packages/ax-replay/cli.mjs",
@@ -74,6 +76,8 @@
     "packages/mcp/tso-lint/examples/discovery",
     "packages/mcp/tso-lint/examples/parcel",
     "examples/studio.json",
+    "examples/service/app.mjs",
+    "examples/service/openapi.json",
     "examples/booking/*.json",
     "examples/catalog/*.json",
     "examples/frankfurter/*.json",

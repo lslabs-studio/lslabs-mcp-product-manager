@@ -1,0 +1,51 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Local product catalog", "version": "1.0.0"},
+  "paths": {
+    "/products/{sku}": {
+      "get": {
+        "operationId": "getProduct",
+        "summary": "Read one product's current name and price by SKU.",
+        "parameters": [
+          {"name": "sku", "in": "path", "required": true, "schema": {"type": "string", "maxLength": 32}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Current product",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Product"}}}
+          },
+          "404": {"description": "Unknown SKU"}
+        }
+      }
+    },
+    "/products": {
+      "get": {
+        "operationId": "listProducts",
+        "summary": "List products and their current prices.",
+        "parameters": [
+          {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 10}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Current products",
+            "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Product"}}}}
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Product": {
+        "type": "object",
+        "required": ["sku", "name", "price", "revision"],
+        "properties": {
+          "sku": {"type": "string"},
+          "name": {"type": "string"},
+          "price": {"type": "integer"},
+          "revision": {"type": "integer"}
+        }
+      }
+    }
+  }
+}

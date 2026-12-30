@@ -3,6 +3,10 @@ import { createInterface } from 'node:readline';
 import { once } from 'node:events';
 import { join } from 'node:path';
 
+export function serviceConfig(dir) {
+  return {mcpServers:{service:{command:process.execPath,args:[join(dir,'server.mjs')]}}};
+}
+
 export async function withServer(dir,base,work,{rotate=0,log}={}) {
   const args=[join(dir,'server.mjs'),...(base?['--base',base]:[]),...(rotate?['--rotate',String(rotate)]:[])];
   const child=spawn(process.execPath,args,

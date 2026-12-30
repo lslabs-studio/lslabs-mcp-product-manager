@@ -12,7 +12,7 @@
       "project": ["**/*.mjs"]
     },
     "packages/mcp": {
-      "entry": ["runtime/server.mjs", "runtime/verify.mjs", "research/delivery-verify.mjs", "research/verify.mjs"],
+      "entry": ["runtime/server.mjs", "runtime/verify.mjs", "research/delivery-verify.mjs", "research/service-verify.mjs", "research/verify.mjs"],
       "project": ["**/*.mjs"]
     },
     "packages/mcp/tso-lint": {

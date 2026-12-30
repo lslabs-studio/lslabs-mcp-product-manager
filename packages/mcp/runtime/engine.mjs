@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { endpoint,loadPublic } from './http.mjs';
+import { endpoint,loadPublic,serviceRead } from './http.mjs';
 import { datedQuote } from './quote.mjs';
 
 function valid(s,x) {
@@ -35,11 +35,17 @@ export function brokenFields(tool,value) {
   });
 }
 function verifyFields(tool,value) {
+  if(tool.responseType) {
+    const kind=Array.isArray(value)?'array':value===null?'null':typeof value;
+    const valid=tool.responseType==='integer'?Number.isSafeInteger(value):kind===tool.responseType;
+    if(!valid) throw new Error('Unexpected service response type. Expected '+tool.responseType+'.');
+  }
   const [broken]=brokenFields(tool,value);
   if(broken) throw new Error('回傳缺少必要值或型別不符 '+broken.key);
   return value;
 }
 async function requestData(design,tool,args,base) {
+  if(design.connection) return verifyFields(tool,await serviceRead(design.connection,tool,args));
   if (base) {
     const url=endpoint(base,tool,args);
     let body;

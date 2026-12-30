@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {existsSync} from 'node:fs';
+import {connect} from './packages/mcp/connect.mjs';
 import {make} from './packages/mcp/make.mjs';
 import {isProjectCommand,projectUsage,runProjectCommand} from './packages/mcp/project/commands.mjs';
 import {runTso} from './packages/mcp/tso-lint/lib/command.mjs';
@@ -17,6 +18,8 @@ const labs=[
 ];
 const usage=[
   'MCP Product Manager 0.7.0-rc.1 · node cli.mjs COMMAND',
+  '  connect openapi.json --get OPERATION_ID --out DIR · Generate a local MCP server for a running API.',
+  '  connect openapi.json --list · Discover eligible public GET operations without calling them.',
   '  make brief.json --out DIR · Check a local, read-only snapshot over stdio.',
   '  tso --help · Inspect tool catalogs, compare shortlists or replay evidence.',
   '  install --to DIR · Copy the Skill only. No client settings changed.',
@@ -27,10 +30,11 @@ const usage=[
 
 async function main([cmd=full?'demo':'help',...args]) {
   if(['help','--help','-h'].includes(cmd)) {console.log(usage);return;}
+  if(cmd==='connect') return connect(args);
   if(cmd==='make') return make(args);
   if(cmd==='tso') {process.exitCode=runTso(args);return;}
   if(isProjectCommand(cmd)) return runProjectCommand(cmd,args);
-  if(!full) throw new Error('This Skill includes make, tso and the guided workflow. For labs use the full package.');
+  if(!full) throw new Error('This Skill includes connect, make, tso and the guided workflow. For labs use the full package.');
   const {runLab}=await import('./packages/labs.mjs');
   return runLab(cmd,args);
 }
