@@ -56,7 +56,7 @@ function plan(doc,catalog,options) {
   return {source:'openapi',connection:{base,local},tools};
 }
 
-async function generate(target,design) {
+export async function generateService(target,design) {
   if(await exists(target)) throw new Error('Choose a new output directory. Already exists: '+target);
   const parent=dirname(target);
   await mkdir(parent,{recursive:true});
@@ -65,6 +65,7 @@ async function generate(target,design) {
     const runtime=join(staging,'server');
     await writeServer(runtime,design);
     const copy=(path,to)=>read(new URL(path,import.meta.url)).then(text=>put(join(staging,to),text));
+    if(design.adapter) await copy('./runtime/adapter.mjs','server/adapter.mjs');
     await copy('../../LICENSE','server/LICENSE');
     await copy('./research/wire.mjs','wire.mjs');
     await copy('./research/service-verify.mjs','verify.mjs');
@@ -95,7 +96,7 @@ export async function connect(args) {
   }
   const target=resolve(values.out);
   const design=plan(doc,catalog,values);
-  await generate(target,design);
+  await generateService(target,design);
   console.log(JSON.stringify({base:design.connection.base,tools:design.tools.map(t=>t.name),
     config:join(target,'client.local.json'),verify:join(target,'verify.mjs')},null,2));
 }
