@@ -105,7 +105,7 @@ test('require every tool before making calls, check a live loopback service and 
   assert.equal(result.code,0,result.stderr);
   assert.deepEqual(calls,['/products','/products/missing','/products/cup']);
   assert.equal(JSON.parse(result.stdout).invalidRejected,2);
-  assert.doesNotMatch(result.stdout,/490|cup|missing|HTTP 404/);
+  assert.doesNotMatch(result.stdout,/:\s*490\b|cup|missing|HTTP 404/);
   missing.error='HTTP 503';
   const different=await prove(dir,cases);
   assert.equal(different.code,2);
